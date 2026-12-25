@@ -1,0 +1,20 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: pnpm }
+      - uses: actions/setup-go@v6
+        with: { go-version-file: tools/weavepack/go.mod }
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.13" }
+      - run: pnpm install --frozen-lockfile
+      - run: pip install -r tools/pipeline/requirements.txt
+      - run: make check
+      - run: pnpm build
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm test:e2e

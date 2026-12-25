@@ -5,6 +5,7 @@
     "count": { "enabled": true },
     "lifetime": { "enabled": true },
     "twin": { "enabled": true },
+    "sound": { "enabled": true },
     "gallery": { "enabled": false }
   }
 }

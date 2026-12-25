@@ -8,9 +8,10 @@ import { generation } from "./modules/generation.tsx";
 import { inspector } from "./modules/inspector.tsx";
 import { lifetime } from "./modules/lifetime.tsx";
 import { list } from "./modules/list.tsx";
+import { sound } from "./modules/sound.tsx";
 import { twin } from "./modules/twin.tsx";
 
-const OPTIONAL: AnyFeature[] = [generation, count, lifetime, twin];
+const OPTIONAL: AnyFeature[] = [generation, count, lifetime, twin, sound];
 /** The parts of the app itself: always on, built to the same contract. */
 const CORE: AnyFeature[] = [inspector, event, list, about];
 

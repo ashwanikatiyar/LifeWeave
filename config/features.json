@@ -2,6 +2,7 @@
   "$comment": "Turn any feature on or off. Order here is the order on screen.",
   "features": {
     "generation": { "enabled": true },
+    "count": { "enabled": true },
     "gallery": { "enabled": false }
   }
 }

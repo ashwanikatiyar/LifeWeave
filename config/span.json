@@ -1,0 +1,14 @@
+{
+  "$comment": "Time range, cohort width and tile pyramid. 2^14 years per root tile; add negative-origin levels to reach 200,000 years.",
+  "firstYear": -9999,
+  "lastYear": 2023,
+  "rootSpanYears": 16384,
+  "rootEndYear": 2048,
+  "samplesPerTile": 128,
+  "finestStepYears": 1,
+  "cohortYears": 25,
+  "cohortSlots": 5,
+  "cohortMinLevel": 4,
+  "regionDepth": "country",
+  "regionGroups": ["world"]
+}

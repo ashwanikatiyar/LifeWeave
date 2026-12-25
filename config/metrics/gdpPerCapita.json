@@ -1,0 +1,8 @@
+{
+  "id": "gdpPerCapita", "order": 3, "name": "Income per person", "short": "Income",
+  "unit": "2011 int-$", "format": "currency", "range": [0, 160000], "scale": "log", "logFloor": 200,
+  "aggregation": "populationWeightedMean", "maxGapYears": 100, "tolerance": 0.006,
+  "ramp": "luminous", "display": [400, 80000],
+  "sources": ["maddison2020"],
+  "about": "GDP per person, adjusted for prices across countries and time."
+}

@@ -1,0 +1,8 @@
+{
+  "id": "lifeExpectancy", "order": 1, "name": "Life expectancy", "short": "Life expectancy",
+  "unit": "years", "format": "fixed1", "range": [0, 100], "scale": "linear",
+  "aggregation": "populationWeightedMean", "maxGapYears": 50, "tolerance": 0.004,
+  "ramp": "luminous", "display": [25, 86],
+  "sources": ["riley-clio", "wpp2024"],
+  "about": "Years a newborn could expect to live if death rates stayed as they were that year."
+}

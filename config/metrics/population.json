@@ -1,0 +1,8 @@
+{
+  "id": "population", "order": 0, "name": "Population", "short": "People",
+  "unit": "people", "format": "compact", "range": [0, 1500000000], "scale": "log", "logFloor": 1000,
+  "aggregation": "sum", "maxGapYears": 1000, "tolerance": 0.005,
+  "ramp": "luminous", "display": [1000, 1500000000],
+  "sources": ["hyde32", "gapminder6", "wpp2024"],
+  "about": "People living inside today's borders of each country. Estimated before 1950, UN figures after."
+}

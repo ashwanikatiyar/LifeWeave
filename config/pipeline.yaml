@@ -1,0 +1,66 @@
+# Everything tunable about the data build. Adapters are looked up by name, so adding a
+# measurement = one file in config/metrics, one adapter, one entry here.
+sources:
+  hyde32:
+    title: "HYDE 3.2 population, joined by Our World in Data"
+    url: "https://raw.githubusercontent.com/owid/importers/8c9f2ac0dd88291b2b92682cfaf16416cc7881a2/population/output/Population%20(Gapminder,%20HYDE%20&%20UN).csv"
+    file: owid_population.csv
+    licence: "HYDE: reuse with credit; Our World in Data: CC BY 4.0"
+    page: "https://ourworldindata.org/population-sources"
+  gapminder6:
+    title: "Gapminder population v6 (1800-1949)"
+    file: owid_population.csv
+    licence: "CC BY 4.0"
+    page: "https://www.gapminder.org/data/documentation/gd003/"
+  wpp2024:
+    title: "UN World Population Prospects 2024"
+    urls:
+      popAge1dt.rda: "https://raw.githubusercontent.com/PPgp/wpp2024/main/data/popAge1dt.rda"
+      e01dt.rda: "https://raw.githubusercontent.com/PPgp/wpp2024/main/data/e01dt.rda"
+    licence: "CC BY 3.0 IGO"
+    page: "https://population.un.org/wpp/"
+  riley-clio:
+    title: "Life expectancy: Riley (2005), Clio Infra (2015), UN (2019)"
+    url: "https://raw.githubusercontent.com/owid/owid-datasets/master/datasets/Life%20expectancy%20-%20Riley%20(2005),%20Clio%20Infra%20(2015),%20and%20UN%20(2019)/Life%20expectancy%20-%20Riley%20(2005),%20Clio%20Infra%20(2015),%20and%20UN%20(2019).csv"
+    file: owid_life_expectancy.csv
+    licence: "CC BY 4.0"
+    page: "https://ourworldindata.org/life-expectancy"
+  leelee-barrolee:
+    title: "Years of schooling: Lee & Lee (2016), Barro & Lee (2018), UNDP (2018)"
+    url: "https://raw.githubusercontent.com/owid/owid-datasets/master/datasets/Years%20of%20Schooling%20-%20based%20on%20Lee-Lee%20(2016),%20Barro-Lee%20(2018)%20and%20UNDP%20(2018)/Years%20of%20Schooling%20-%20based%20on%20Lee-Lee%20(2016),%20Barro-Lee%20(2018)%20and%20UNDP%20(2018).csv"
+    file: owid_schooling.csv
+    licence: "CC BY 4.0"
+    page: "https://ourworldindata.org/global-education"
+  maddison2020:
+    title: "Maddison Project Database 2020 (Bolt & van Zanden)"
+    url: "https://raw.githubusercontent.com/owid/owid-datasets/master/datasets/Maddison%20Project%20Database%202020%20(Bolt%20and%20van%20Zanden%20(2020))/Maddison%20Project%20Database%202020%20(Bolt%20and%20van%20Zanden%20(2020)).csv"
+    file: owid_maddison.csv
+    licence: "CC BY 4.0"
+    page: "https://www.rug.nl/ggdc/historicaldevelopment/maddison/"
+  world-countries:
+    title: "Country names, codes and centres (mledoze/countries)"
+    npm: "world-countries@5.1.0"
+    file: countries.json
+    licence: "ODbL 1.0"
+    page: "https://github.com/mledoze/countries"
+adapters:
+  population: owid_population
+  lifeExpectancy: life_expectancy
+  schooling: schooling
+  gdpPerCapita: maddison
+cohorts:
+  unFirstYear: 1950           # UN age tables take over from here
+  blendFromYear: 1890         # back-projected UN ages fade in between these two years
+  assumedLifeExpectancy: 28   # only shapes generations where no figure exists; never displayed
+  structureSmoothingYears: 10
+  # Siler mortality for small-scale societies (Gurven & Kaplan 2007), used as the model life table
+  siler: { a1: 0.422, b1: 1.131, a2: 0.013, a3: 0.000147, b3: 0.086 }
+tolerance:
+  cohortTotal: 0.005
+  worldTotal: 0.01
+  tileCohortShare: 0.02
+  tileFemaleShare: 0.01
+validation:
+  worldCheckpoints: [-9999, 1, 1800, 1950, 2023]
+  joinJump: 0.05
+  roundTripFraction: 0.01

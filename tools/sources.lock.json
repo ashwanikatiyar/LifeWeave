@@ -1,0 +1,37 @@
+{
+  "countries.json": {
+    "origin": "world-countries@5.1.0",
+    "licence": "ODbL 1.0",
+    "sha256": "359431fb9475666dfad1ea5e72e53521cef40520f65eecd08e02ba569eb8491b"
+  },
+  "e01dt.rda": {
+    "origin": "https://raw.githubusercontent.com/PPgp/wpp2024/main/data/e01dt.rda",
+    "licence": "CC BY 3.0 IGO",
+    "sha256": "dc4d15e14b734a3d208eb29ea0dabfdf4a900ef552acf7b41829a62cf862e2ba"
+  },
+  "owid_life_expectancy.csv": {
+    "origin": "https://raw.githubusercontent.com/owid/owid-datasets/master/datasets/Life%20expectancy%20-%20Riley%20(2005),%20Clio%20Infra%20(2015),%20and%20UN%20(2019)/Life%20expectancy%20-%20Riley%20(2005),%20Clio%20Infra%20(2015),%20and%20UN%20(2019).csv",
+    "licence": "CC BY 4.0",
+    "sha256": "bdbec703d26a2eeefcaa110bba539196938dd9c3ad2a804d274131edfb0babb8"
+  },
+  "owid_maddison.csv": {
+    "origin": "https://raw.githubusercontent.com/owid/owid-datasets/master/datasets/Maddison%20Project%20Database%202020%20(Bolt%20and%20van%20Zanden%20(2020))/Maddison%20Project%20Database%202020%20(Bolt%20and%20van%20Zanden%20(2020)).csv",
+    "licence": "CC BY 4.0",
+    "sha256": "23a67c11f70112730d74e716841350540184b1682fcffc2860bf3ea76dff92fd"
+  },
+  "owid_population.csv": {
+    "origin": "https://raw.githubusercontent.com/owid/importers/8c9f2ac0dd88291b2b92682cfaf16416cc7881a2/population/output/Population%20(Gapminder,%20HYDE%20&%20UN).csv",
+    "licence": "HYDE: reuse with credit; Our World in Data: CC BY 4.0",
+    "sha256": "bc6fabe2fa63a02ac259ed16b2d75870d9f2786be8817176e18e7bd5abf2cffd"
+  },
+  "owid_schooling.csv": {
+    "origin": "https://raw.githubusercontent.com/owid/owid-datasets/master/datasets/Years%20of%20Schooling%20-%20based%20on%20Lee-Lee%20(2016),%20Barro-Lee%20(2018)%20and%20UNDP%20(2018)/Years%20of%20Schooling%20-%20based%20on%20Lee-Lee%20(2016),%20Barro-Lee%20(2018)%20and%20UNDP%20(2018).csv",
+    "licence": "CC BY 4.0",
+    "sha256": "f618309304e6ec96e7fdec76a86961e6f9c70f04340b757aa2a0c784ff86f264"
+  },
+  "popAge1dt.rda": {
+    "origin": "https://raw.githubusercontent.com/PPgp/wpp2024/main/data/popAge1dt.rda",
+    "licence": "CC BY 3.0 IGO",
+    "sha256": "232b0a9c2a5a5b524e95dd11353ad27fbfa82560a831b34525a59bf05523a2a8"
+  }
+}

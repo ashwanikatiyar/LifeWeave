@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(site),
   title: "Lifeweave",
   description: "Twelve thousand years of humanity, woven into one rope. Find your own strand.",
-  manifest: "/manifest.webmanifest",
+  manifest: `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/manifest.webmanifest`,
   openGraph: { title: "Lifeweave", description: "Twelve thousand years of humanity, woven into one rope. Find your own strand.", images: ["/preview.jpg"] },
   twitter: { card: "summary_large_image" },
 };

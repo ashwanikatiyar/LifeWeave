@@ -7,6 +7,7 @@ import { event } from "./modules/event.tsx";
 import { family } from "./modules/family.tsx";
 import { generation } from "./modules/generation.tsx";
 import { inspector } from "./modules/inspector.tsx";
+import { journeys } from "./modules/journeys.tsx";
 import { lifetime } from "./modules/lifetime.tsx";
 import { list } from "./modules/list.tsx";
 import { poster } from "./modules/poster.tsx";
@@ -14,7 +15,7 @@ import { share } from "./modules/share.tsx";
 import { sound } from "./modules/sound.tsx";
 import { twin } from "./modules/twin.tsx";
 
-const OPTIONAL: AnyFeature[] = [generation, count, lifetime, twin, sound, family, share, poster];
+const OPTIONAL: AnyFeature[] = [generation, count, lifetime, twin, sound, family, journeys, share, poster];
 /** The parts of the app itself: always on, built to the same contract. */
 const CORE: AnyFeature[] = [inspector, event, list, about];
 

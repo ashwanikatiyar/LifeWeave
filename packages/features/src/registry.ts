@@ -3,10 +3,11 @@ import type { AppConfig } from "@lifeweave/domain";
 import type { AnyFeature } from "./contract.ts";
 import { event } from "./modules/event.tsx";
 import { inspector } from "./modules/inspector.tsx";
+import { list } from "./modules/list.tsx";
 
 const OPTIONAL: AnyFeature[] = [];
 /** The parts of the app itself: always on, built to the same contract. */
-const CORE: AnyFeature[] = [inspector, event];
+const CORE: AnyFeature[] = [inspector, event, list];
 
 export function enabledFeatures(config: AppConfig): AnyFeature[] {
   const flags = config.features.features;

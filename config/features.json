@@ -7,6 +7,7 @@
     "twin": { "enabled": true },
     "sound": { "enabled": true },
     "family": { "enabled": true, "maxRelatives": 8 },
+    "share": { "enabled": true },
     "gallery": { "enabled": false }
   }
 }

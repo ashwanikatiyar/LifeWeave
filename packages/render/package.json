@@ -1,0 +1,6 @@
+{
+  "name": "@lifeweave/render", "version": "0.1.0", "private": true, "type": "module",
+  "exports": { ".": "./src/index.ts" },
+  "scripts": { "typecheck": "tsc -p tsconfig.json" },
+  "dependencies": { "@lifeweave/domain": "workspace:*", "@lifeweave/data": "workspace:*", "three": "^0.188.0", "@types/three": "^0.188.0" }
+}

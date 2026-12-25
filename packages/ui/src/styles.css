@@ -61,13 +61,35 @@
 .lw .skip:focus { position: absolute; z-index: 50; top: 12px; left: 12px; width: auto; height: auto; clip-path: none; background: var(--gold); color: var(--on-gold); padding: 10px 16px; border-radius: 10px; }
 
 /* head: name and the years in view */
-.lw-head { position: absolute; top: max(18px, env(safe-area-inset-top)); left: 98px; pointer-events: none; text-shadow: 0 1px 14px rgb(var(--ground) / 80%); }
+.lw-head { position: absolute; top: max(18px, env(safe-area-inset-top)); left: 118px; pointer-events: none; text-shadow: 0 1px 14px rgb(var(--ground) / 80%); }
 .lw-head .mark { font-family: var(--display); font-size: 21px; pointer-events: auto; background: none; border: 0; padding: 0; cursor: pointer; }
 .lw-head .bar { display: flex; align-items: center; gap: 4px; margin-top: -10px; }
 .lw-head .lw-icon { pointer-events: auto; border-radius: 50%; }
 .lw-head .year { font-family: var(--display); font-size: clamp(38px, 6vw, 62px); line-height: 1; margin-top: 3px; font-variant-numeric: lining-nums; }
 .lw-head .era { color: var(--soft); font-size: 15px; margin-top: 5px; }
-.lw-ruler { position: absolute; left: 0; top: 0; bottom: 0; width: 92px; height: 100%; pointer-events: none; }
+.lw-ruler { position: absolute; left: 24px; top: 0; bottom: 0; width: 92px; height: 100%; pointer-events: none; transition: opacity .2s; }
+
+/* time rail: all of history on one strip */
+.lw-rail { position: absolute; z-index: 4; left: 0; top: max(20px, env(safe-area-inset-top)); bottom: max(20px, env(safe-area-inset-bottom)); width: 26px; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; outline: none; --at: 1; }
+.lw-rail canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .75; transition: opacity .2s; }
+.lw-rail:hover canvas, .lw-rail:focus-visible canvas, .lw-rail[data-active] canvas { opacity: 1; }
+.lw-rail .thumb { position: absolute; left: 1px; bottom: calc(var(--at) * 100%); width: 22px; height: 34px; margin-bottom: -17px; border-radius: 11px; background: var(--gold); box-shadow: 0 2px 12px rgb(0 0 0 / 38%); cursor: grab; transition: width .16s, border-radius .16s; }
+.lw-rail .thumb::before { content: ""; position: absolute; inset: -9px -14px -9px -4px; }
+.lw-rail .thumb::after { content: ""; position: absolute; inset: 0; background: linear-gradient(var(--on-gold), var(--on-gold)) center 13px / 9px 1.5px no-repeat, linear-gradient(var(--on-gold), var(--on-gold)) center 19px / 9px 1.5px no-repeat; opacity: .65; }
+.lw-rail:hover .thumb, .lw-rail[data-active] .thumb { width: 28px; }
+.lw-rail[data-active] .thumb { cursor: grabbing; }
+.lw-rail:focus-visible { outline: none; }
+.lw-rail:focus-visible .thumb { outline: 2px solid var(--link); outline-offset: 3px; }
+.lw-rail .marks { position: absolute; inset: 0; pointer-events: none; opacity: 0; transform: translateX(-6px); transition: opacity .2s, transform .2s; }
+.lw-rail .marks span { position: absolute; left: 36px; transform: translateY(50%); white-space: nowrap; font-size: 13px; line-height: 1; color: var(--ink); text-shadow: 0 0 8px rgb(var(--ground)), 0 0 3px rgb(var(--ground)); }
+.lw-rail .bubble { position: absolute; left: 108px; bottom: calc(var(--at) * 100%); transform: translateY(50%) scale(.94); transform-origin: left center; display: grid; min-width: 158px; padding: 11px 18px 12px; border-radius: 16px; background: var(--glass-solid); border: 1px solid var(--line); box-shadow: 0 10px 34px var(--shade); pointer-events: none; opacity: 0; transition: opacity .16s, transform .16s; white-space: nowrap; }
+.lw-rail .bubble strong { font: 400 29px/1.1 var(--display); font-variant-numeric: lining-nums; }
+.lw-rail .bubble span { color: var(--soft); font-size: 14px; }
+.lw-rail[data-fine="true"] .bubble span::after { content: " · fine"; color: var(--link); }
+.lw-rail[data-active] .marks { opacity: 1; transform: none; }
+.lw-rail[data-active] .bubble { opacity: 1; transform: translateY(50%); }
+.lw-head, .lw-key { transition: opacity .2s; }
+.lw[data-scrub="true"] :is(.lw-ruler, .lw-head, .lw-key) { opacity: 0; }
 
 /* labels on beads */
 .lw-labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
@@ -75,7 +97,7 @@
 .lw-labels button:hover { background: rgb(var(--ground) / 95%); color: var(--link); }
 
 /* measurement key */
-.lw-key { position: absolute; left: 98px; bottom: calc(92px + env(safe-area-inset-bottom)); width: 236px; }
+.lw-key { position: absolute; left: 118px; bottom: calc(92px + env(safe-area-inset-bottom)); width: 236px; }
 .lw-key .names { display: flex; flex-direction: column; gap: 1px; margin-bottom: 10px; }
 .lw-key .names button { display: flex; align-items: center; gap: 9px; min-height: 32px; padding: 3px 0; border: 0; background: none; color: var(--faint); text-align: left; cursor: pointer; font-size: 15px; text-shadow: 0 1px 10px rgb(var(--ground) / 90%); }
 .lw-key .names button::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; opacity: .55; }
@@ -147,7 +169,7 @@ select.lw-input option { background: var(--glass-solid); }
 .lw-combo li[aria-selected="true"] { background: rgb(244 212 124 / 20%); }
 
 /* opening */
-.lw-intro { position: absolute; z-index: 4; left: 98px; bottom: max(8vh, 34px); width: min(430px, calc(100% - 108px)); animation: lw-in .8s .1s both cubic-bezier(.2, .8, .2, 1); }
+.lw-intro { position: absolute; z-index: 4; left: 118px; bottom: max(8vh, 34px); width: min(430px, calc(100% - 108px)); animation: lw-in .8s .1s both cubic-bezier(.2, .8, .2, 1); }
 .lw-intro h1 { font-size: clamp(33px, 4.6vw, 50px); text-shadow: 0 2px 26px rgb(var(--ground) / 85%); }
 .lw-intro > p { color: var(--soft); margin: 14px 0 20px; font-size: 17px; text-shadow: 0 1px 14px rgb(var(--ground)); }
 .lw-intro form { display: grid; grid-template-columns: 118px minmax(0, 1fr); gap: 10px; }
@@ -187,12 +209,17 @@ select.lw-input option { background: var(--glass-solid); }
   .lw::before, .lw::after { content: ""; position: absolute; left: 0; right: 0; z-index: 1; pointer-events: none; }
   .lw::before { top: 0; height: 210px; background: linear-gradient(rgb(var(--ground) / 88%), rgb(var(--ground) / 62%) 45%, transparent); }
   .lw::after { bottom: 0; height: 250px; background: linear-gradient(transparent, rgb(var(--ground) / 72%) 46%, rgb(var(--ground) / 88%)); }
-  .lw-ruler { mask-image: linear-gradient(#000 calc(100% - 200px), transparent calc(100% - 172px)); }
+  .lw-ruler { mask-image: linear-gradient(transparent 122px, #000 142px, #000 calc(100% - 200px), transparent calc(100% - 172px)); }
   .lw[data-intro="open"]::after { bottom: 0; height: 66%; background: linear-gradient(transparent, rgb(var(--ground) / 84%) 34%, rgb(var(--ground) / 94%)); }
   .lw[data-intro="open"] .lw-ruler { display: none; }
-  .lw-head { left: 66px; }
+  .lw-head { left: 24px; }
   .lw-head .mark { font-size: 18px; }
-  .lw-ruler { width: 66px; }
+  .lw-ruler { width: 66px; left: 20px; }
+  .lw-rail { top: calc(136px + env(safe-area-inset-top)); bottom: calc(196px + env(safe-area-inset-bottom)); }
+  .lw[data-sheet="open"] .lw-rail { bottom: 60%; }
+  .lw[data-playing="true"] .lw-rail { bottom: 230px; }
+  .lw[data-intro="open"] .lw-rail { display: none; }
+  .lw-rail .bubble { left: 104px; }
   .lw-key { left: 14px; right: 14px; width: auto; bottom: calc(86px + env(safe-area-inset-bottom)); }
   .lw-key .names { flex-direction: row; gap: 7px; overflow-x: auto; margin: 0 -14px 8px; padding: 0 14px; scrollbar-width: none; }
   .lw-key .names button { flex: none; min-height: 40px; padding: 6px 14px; border-radius: 20px; background: var(--glass); border: 1px solid var(--line); }

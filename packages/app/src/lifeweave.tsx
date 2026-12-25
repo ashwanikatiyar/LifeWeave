@@ -1,12 +1,12 @@
 /** The composition root: wires data, renderer, features and interface together. The only place that knows them all. */
 import type { DataSource } from "@lifeweave/data";
-import { denormalise, formatTick, mergeScenes, MetricRegistry, noForecast, normalise, oklchToCss, PlaceAndMeasure, RegionTable, regionColour, themeFor, type AppConfig, type MetricDescriptor, type Mode, type ThemeConfig } from "@lifeweave/domain";
+import { denormalise, formatTick, keyAt, lerpKeys, mergeScenes, MetricRegistry, noForecast, normalise, oklchToCss, PlaceAndMeasure, RailScale, RegionTable, regionColour, themeFor, type AppConfig, type MetricDescriptor, type Mode, type ThemeConfig } from "@lifeweave/domain";
 import { loadContent } from "@lifeweave/domain/content";
 import {
   createAppStore, enabledFeatures, FindForm, fragmentFor, isShowing, openEvent, openFragment, ownState, patchOwn, showPerson, useApp, type AnyFeature, type AppState, type FeatureContext, type Platform,
 } from "@lifeweave/features";
 import { CableEngine, type FrameInfo } from "@lifeweave/render";
-import { describeView, Dock, Icon, LabelLayer, RulerCanvas, Sheet, type IconName } from "@lifeweave/ui";
+import { describeView, Dock, Icon, LabelLayer, RulerCanvas, Sheet, TimeRail, type IconName } from "@lifeweave/ui";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { StoreApi } from "zustand";
 
@@ -71,7 +71,7 @@ export function Lifeweave(props: LifeweaveProps) {
       const next: FeatureContext = {
         config, manifest: opened.manifest, regions: new RegionTable(opened.manifest.regions), metrics, ...content, history, data, platform, store, features, forecast: noForecast,
         cable: {
-          fly: (t, ms) => e.fly(t, ms), flyToStrand: (...a) => e.flyToStrand(...a), facing: (...a) => e.facing(...a), capture: (...a) => e.capture(...a), view: () => e.controller.view,
+          fly: (t, ms) => e.fly(t, ms), flyToStrand: (...a) => e.flyToStrand(...a), facing: (...a) => e.facing(...a), capture: (...a) => e.capture(...a), scrub: (...a) => e.scrub(...a), endScrub: () => e.endScrub(), profile: opened.cable, view: () => e.controller.view,
         },
         options: (id) => config.features.features[id] ?? {},
       };
@@ -158,6 +158,8 @@ function Interface({ ctx, frame, canvas }: { ctx: FeatureContext; frame: React.R
   const mode = useApp(ctx, (s) => s.mode);
   const drawRuler = useRef<RulerCanvas | null>(null);
   const ruler = useRef<HTMLCanvasElement>(null);
+  const rail = useRef<HTMLDivElement>(null);
+  const drawRail = useRef<TimeRail | null>(null);
   const labels = useRef<HTMLDivElement>(null);
   const year = useRef<HTMLDivElement>(null);
   const era = useRef<HTMLDivElement>(null);
@@ -168,11 +170,41 @@ function Interface({ ctx, frame, canvas }: { ctx: FeatureContext; frame: React.R
     drawRuler.current = r;
     r.restyle();
     const l = new LabelLayer(labels.current!, (id) => id.startsWith("event:") && !store.getState().playing && openEvent(ctx, id.slice(6)));
+    const scale = new RailScale(config.span, config.rail);
+    const { years, radius } = ctx.cable.profile;
+    const root = document.getElementById("lifeweave")!;
+    let from = 0;
+    const t = new TimeRail(rail.current!, {
+      scale, labels: config.rail.labels, eras: config.eras,
+      girth: (y) => lerpKeys(radius, 1, 0, keyAt(years, y)) / radius[radius.length - 1],
+    }, {
+      scrub(year, travelled) {
+        if (root.dataset.scrub !== "true") {
+          from = ctx.cable.view().yearsPerScreen;
+          root.dataset.scrub = "true";
+          store.setState({ intro: false, playing: false });
+        }
+        // Small moves keep the visitor's own zoom; longer ones ease into a zoom that suits the age.
+        const k = Math.min(1, travelled / 0.07);
+        const w = k * k * (3 - 2 * k);
+        ctx.cable.scrub(year, Math.exp(Math.log(from) * (1 - w) + Math.log(scale.zoom(year)) * w));
+      },
+      release() {
+        root.dataset.scrub = "";
+        ctx.cable.endScrub();
+      },
+      jump(year) {
+        store.setState({ intro: false, playing: false });
+        void ctx.cable.fly({ focus: year, yearsPerScreen: scale.zoom(year) }, 900);
+      },
+    });
+    drawRail.current = t;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const put = (el: HTMLElement | null, text: string) => el && el.textContent !== text && (el.textContent = text);
     frame.current = (f) => {
       const words = describeView(f.view, config.eras, config.span.lastYear);
       r.draw(f.view, f.raised);
+      t.follow(f.view.focus);
       const w = labels.current!.clientWidth;
       const covered = w > 860 && store.getState().panel ? 420 : 8;
       l.draw(f.beads, w < 600 ? 7 : 12, w - covered, w > 860 ? 40 : 128);
@@ -184,6 +216,7 @@ function Interface({ ctx, frame, canvas }: { ctx: FeatureContext; frame: React.R
     };
     return () => {
       frame.current = () => {};
+      t.dispose();
       clearTimeout(timer);
     };
   }, [ctx, config, frame, store]);
@@ -203,6 +236,7 @@ function Interface({ ctx, frame, canvas }: { ctx: FeatureContext; frame: React.R
     document.documentElement.style.background = document.body.style.background = ground;
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", ground);
     drawRuler.current?.restyle();
+    drawRail.current?.draw();
   }, [mode]);
 
   const showing = features.filter((f) => (f.placement === "you" || f.placement === "share" ? panel === f.placement : panel === f.id));
@@ -227,6 +261,7 @@ function Interface({ ctx, frame, canvas }: { ctx: FeatureContext; frame: React.R
         Read the cable as a list
       </button>
       <canvas ref={ruler} className="lw-ruler" aria-hidden="true" style={{ zIndex: 2 }} />
+      <div ref={rail} className="lw-rail" />
       <div ref={labels} className="lw-labels" style={{ zIndex: 2 }} />
       <header className="lw-head" style={{ zIndex: 3 }}>
         <div className="bar">

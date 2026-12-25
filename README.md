@@ -42,6 +42,7 @@ Dependencies point one way, and `node tools/check-architecture.mjs` fails the bu
 | Twist, thickness, packing | `config/geometry.json` |
 | When detail appears | `config/lod.json` |
 | Quality tiers, memory | `config/budgets.json` |
+| The time rail | `config/rail.json` |
 | Which features are on, and their order | `config/features.json` |
 | A measurement's scale, sources, allowed gaps | `config/metrics/*.json` |
 | Time range, generation width | `config/span.json`, then `make data` |

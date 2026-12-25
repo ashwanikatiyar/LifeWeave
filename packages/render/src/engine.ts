@@ -14,7 +14,7 @@ import { FibreLayer } from "./layers/fibres.ts";
 import { BeadLayer, PathRibbon, type PlacedBead } from "./layers/overlay.ts";
 import { TubeLayer } from "./layers/tubes.ts";
 import { Locator, type Hit } from "./locate.ts";
-import { planBundles, planHighlights, planRegionFibres, planStrandFibres, planStrands, planWindow, ScreenErrorLod, type LodPolicy } from "./planner.ts";
+import { planBundles, planHighlights, planRegionFibres, planStrandFibres, planStrands, planWindow, ScreenErrorLod, wholeHistory, type LodPolicy } from "./planner.ts";
 import { T, type N } from "./tsl.ts";
 
 export interface BeadOnScreen {
@@ -93,6 +93,8 @@ export class CableEngine {
   private mode: Mode;
   private wanted: { level: number; start: number; samples: number; metric: string; mode: Mode; cohorts: boolean } | null = null;
   private plannedDetail = -1;
+  /** Countries (0) to generations (1). Follows the zoom, but eases in after a jump so strands never pop. */
+  private detail = 0;
   private width = 1;
   private height = 1;
   private last = 0;
@@ -197,6 +199,16 @@ export class CableEngine {
     this.wake();
   }
 
+  /** Follows the time rail. The view keeps gliding for a moment after `endScrub`, then full detail returns. */
+  scrub(year: Year, yearsPerScreen: number) {
+    this.controller.scrubTo(year, yearsPerScreen);
+    this.wake();
+  }
+  endScrub() {
+    this.controller.endScrub();
+    this.wake();
+  }
+
   setMode(mode: Mode) {
     if (mode === this.mode) return;
     this.mode = mode;
@@ -266,6 +278,13 @@ export class CableEngine {
       this.gpu.dimming.value += g * (1 - Math.exp(-dt / 180));
       moved = true;
     } else this.gpu.dimming.value = this.dimGoal;
+    const w = this.gpu.window;
+    const finer = w?.hasCohorts ? this.lod.detail(this.controller.view.yearsPerScreen) : 0;
+    if (finer !== this.detail) {
+      const step = dt / 420;
+      this.detail = finer < this.detail || this.controller.reducedMotion ? finer : Math.min(finer, this.detail + step);
+      moved = true;
+    }
     const dawn = (this.mode === "day" ? 1 : 0) - this.gpu.day.value;
     if (dawn !== 0) {
       const k = this.controller.reducedMotion || Math.abs(dawn) < 0.01 ? 1 : 1 - Math.exp(-dt / 220);
@@ -303,10 +322,12 @@ export class CableEngine {
     const basis = this.wanted && !(have && have.level === this.wanted.level && have.start === this.wanted.start && have.samples === this.wanted.samples && have.metric === this.wanted.metric && have.mode === this.wanted.mode)
       ? { level: this.wanted.level, start: this.wanted.start, metric: this.wanted.metric, mode: this.wanted.mode, cohorts: this.wanted.cohorts, samples: this.wanted.samples, step: this.o.config.span.rootSpanYears / 2 ** this.wanted.level / this.o.config.span.samplesPerTile }
       : have;
-    const plan = planWindow(v, { metric: this.metric, mode: this.mode }, basis, this.lod, this.o.config);
+    const wide = this.controller.scrubbing ? wholeHistory(this.o.config) : null;
+    const holds = basis && wide && basis.level === wide.level && basis.start === wide.start && basis.samples === wide.samples && basis.metric === this.metric && basis.mode === this.mode;
+    const plan = wide ? (holds ? null : wide) : planWindow(v, { metric: this.metric, mode: this.mode }, basis, this.lod, this.o.config);
     if (!plan) return;
     // Keep the same years when only the colours changed, so colours can blend in place.
-    if (have && (have.metric !== this.metric || have.mode !== this.mode) && have.level === plan.level && have.samples === plan.samples) plan.start = have.start;
+    if (!wide && have && (have.metric !== this.metric || have.mode !== this.mode) && have.level === plan.level && have.samples === plan.samples) plan.start = have.start;
     this.wanted = { level: plan.level, start: plan.start, samples: plan.samples, metric: this.metric, mode: this.mode, cohorts: plan.cohorts };
     this.o.data.window({ ...plan, metric: this.metric, mode: this.mode }, (w) => this.receive(w));
   }
@@ -342,7 +363,7 @@ export class CableEngine {
     const tier = this.governor.tier;
     const scale = this.scaleNow(v);
     const px = this.pixel();
-    const detail = w.hasCohorts ? this.lod.detail(v.yearsPerScreen) : 0;
+    const detail = this.detail;
     this.plannedDetail = detail;
     this.bundles.set(detail < 0.999 ? planBundles(w, this.table, this.sceneSpec) : []);
     this.regionFibres.set(detail < 0.999 ? planRegionFibres(w, this.table, this.sceneSpec, tier.fibres) : [], tier.fibres + this.table.size);
@@ -371,7 +392,7 @@ export class CableEngine {
     const scale = this.scaleNow(v);
     this.gpu.setView(v, scale, this.o.config.span.lastYear, visible, this.pixel());
     const w = this.gpu.window;
-    this.gpu.detail.value = w?.hasCohorts ? this.lod.detail(v.yearsPerScreen) : 0;
+    this.gpu.detail.value = w?.hasCohorts ? this.detail : 0;
     this.gpu.reach.value = Math.max(0.02, (this.locator.cableRadius(Math.min(v.focus, this.o.config.span.lastYear)) ?? 1) * scale);
     return { v, scale };
   }
@@ -381,7 +402,7 @@ export class CableEngine {
     this.request();
     const { v, scale } = this.place();
     const w = this.gpu.window;
-    if (w && Math.abs((w.hasCohorts ? this.lod.detail(v.yearsPerScreen) : 0) - this.plannedDetail) > 0 && (this.gpu.detail.value === 0 || this.gpu.detail.value === 1 || this.plannedDetail === 0 || this.plannedDetail === 1)) this.replan();
+    if (w && this.detail !== this.plannedDetail && [0, 1].some((end) => this.detail === end || this.plannedDetail === end)) this.replan();
     if (w) this.overlay(v, scale);
     this.pipeline.render();
     this.dirty = false;
@@ -547,6 +568,8 @@ export class CableEngine {
     }
     this.gpu.dimming.value = this.dimGoal;
     this.light(this.mode === "day" ? 1 : 0);
+    this.detail = this.gpu.window?.hasCohorts ? this.lod.detail(this.controller.view.yearsPerScreen) : 0;
+    this.replan();
     this.draw();
   }
 

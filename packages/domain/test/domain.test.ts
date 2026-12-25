@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   birthSpan, computeLayout, decodeShare, encodeShare, formatPeople, formatSpan, formatYear, greatCircle, hash01, linearToOklab, oklabDistance, oklabToLinear, oklabToOklch,
-  oklchToOklab, PlaceAndMeasure, radialScale, regionColour, RegionTable, slotOf, strandCentre, themeFor, ticks, tokenYear, toTimePoint, toYear, travel, windowOf, windowsAlive, yearToken,
+  oklchToOklab, PlaceAndMeasure, radialScale, regionColour, RailScale, RegionTable, slotOf, strandCentre, themeFor, ticks, tokenYear, toTimePoint, toYear, travel, windowOf, windowsAlive, yearToken,
   type Region, type Vec3, type ViewState,
 } from "../src/index.ts";
 import { defaultConfig, parseConfig } from "../src/config/index.ts";
@@ -109,6 +109,30 @@ it("day mode: more is deeper, every strand stands clear of the paper", () => {
     }
   }
   expect(themeFor(theme, "night")).toBe(theme);
+});
+
+describe("the time rail", () => {
+  const s = new RailScale(rule, defaultConfig.rail);
+  it("maps every year to one place and back", () => {
+    let last = -1;
+    for (let y = -9999; y <= 2023; y += 13) {
+      expect(s.at(y)).toBeGreaterThan(last);
+      last = s.at(y);
+      expect(s.year(last)).toBeCloseTo(y, 4);
+    }
+    expect([s.at(-9999), s.at(2023)]).toEqual([0, 1]);
+  });
+  it("gives recent centuries the room they need", () => {
+    expect(1 - s.at(1900)).toBeGreaterThan(0.12); // 1% of the years, over 12% of the rail
+    expect(s.at(1) ).toBeLessThan(0.5);
+  });
+  it("moves the cable by the same share of the screen wherever the thumb is", () => {
+    for (const y of [-8000, -500, 1200, 1850, 2000]) {
+      const years = s.year(s.at(y) + 0.002) - y;
+      expect(years / s.zoom(y) / 0.002).toBeCloseTo(1 / defaultConfig.rail.screenShare, 0);
+    }
+  });
+  it("slows down as the pointer slides away", () => expect([0, 100, 400].map((d) => s.speed(d))).toEqual([1, 0.25, 0.06]));
 });
 
 describe("cable shape", () => {

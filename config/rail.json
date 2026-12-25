@@ -1,0 +1,9 @@
+{
+  "$comment": "The time rail on the left edge: all of history on one strip, with more room for recent centuries.",
+  "recentYears": 120,
+  "screenShare": 0.17,
+  "labels": [2000, 1950, 1900, 1800, 1700, 1500, 1200, 800, 1, -999, -2999, -5999, -9999],
+  "fine": [{ "beyondPx": 90, "speed": 0.25 }, { "beyondPx": 220, "speed": 0.06 }],
+  "wideLevel": 3,
+  "followMs": 85
+}

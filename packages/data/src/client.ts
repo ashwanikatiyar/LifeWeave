@@ -23,6 +23,9 @@ export class WorkerDataSource implements DataSource {
   private next = 1;
   private readonly waiting = new Map<number, { deliver: (v: unknown) => void; fail: (e: Error) => void }>();
   private windowId = 0;
+  /** The worker builds one window at a time. While it does, only the newest request waits; the rest are dropped. */
+  private building = false;
+  private queued: (() => void) | null = null;
   private historyOnce: Promise<HistoryTable> | null = null;
 
   constructor(private readonly worker: Worker, private readonly encoding: PackEncoding = "binary") {
@@ -53,8 +56,32 @@ export class WorkerDataSource implements DataSource {
     return this.ask<Opened>({ type: "open", base: new URL(base, location.href).href.replace(/\/$/, ""), encoding: this.encoding, config });
   }
   window(req: WindowRequest, deliver: (w: WindowData) => void) {
+    if (this.building) {
+      this.queued = () => this.window(req, deliver);
+      return;
+    }
+    this.building = true;
     this.waiting.delete(this.windowId);
-    this.windowId = this.send({ type: "window", req }, deliver as (v: unknown) => void, (e) => console.error(e));
+    const free = () => {
+      this.building = false;
+      const next = this.queued;
+      this.queued = null;
+      next?.();
+    };
+    let first = true;
+    this.windowId = this.send(
+      { type: "window", req },
+      (v) => {
+        (deliver as (v: unknown) => void)(v);
+        if (first) free();
+        first = false;
+      },
+      (e) => {
+        console.error(e);
+        if (first) free();
+        first = false;
+      },
+    );
   }
   prefetch(level: number, from: Year, to: Year) {
     return this.ask<void>({ type: "prefetch", level, from, to });

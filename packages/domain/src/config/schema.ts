@@ -68,7 +68,14 @@ export type Journey = z.infer<typeof JourneySchema>;
 export const ErasSchema = z.array(z.object({ from: n.int(), name: z.string() })).min(1);
 export const EverBornSchema = z.object({ source: z.object({ title: z.string(), page: z.string() }), benchmarks: z.array(pair).min(2) });
 
+export const RailSchema = z.object({
+  recentYears: n.positive(), screenShare: n.positive().max(1), labels: z.array(n.int()).min(2),
+  fine: z.array(z.object({ beyondPx: n.min(0), speed: n.positive().max(1) })), wideLevel: n.int().min(0), followMs: n.positive(),
+});
+export type RailConfig = z.infer<typeof RailSchema>;
+
 export const AppConfigSchema = z.object({
+  rail: RailSchema,
   eras: ErasSchema, everBorn: EverBornSchema,
   span: SpanSchema, geometry: GeometrySchema, lod: LodSchema, budgets: BudgetsSchema, theme: ThemeSchema,
   features: FeatureFlagsSchema, metrics: z.array(MetricSchema).min(1),

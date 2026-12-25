@@ -3,7 +3,7 @@ import type { ViewState } from "@lifeweave/domain";
 import { describe, expect, it } from "vitest";
 import { ViewController } from "../src/controller.ts";
 import { Governor } from "../src/governor.ts";
-import { planWindow, ScreenErrorLod } from "../src/planner.ts";
+import { planWindow, ScreenErrorLod, wholeHistory } from "../src/planner.ts";
 
 const el = { addEventListener() {}, removeEventListener() {}, clientHeight: 800, getBoundingClientRect: () => ({ top: 0, height: 800 }) } as unknown as HTMLElement;
 const view = (o: Partial<ViewState> = {}): ViewState => ({ focus: 0, yearsPerScreen: 1000, rotation: 0, tilt: 0, phase: [0, 0, 0], ...o });
@@ -46,6 +46,33 @@ describe("flights", () => {
     for (let i = 0; i < 20; i++) c.tick(16);
     expect(c.view.yearsPerScreen).toBeGreaterThanOrEqual(1);
     expect(c.view.focus).toBeLessThan(2030);
+  });
+});
+
+describe("the time rail", () => {
+  it("glides to where the thumb is, smoothly, and then lets go", () => {
+    const c = new ViewController(el, view({ focus: 1999, yearsPerScreen: 150 }), defaultConfig);
+    let last = 1999;
+    let step = 0;
+    for (let i = 0; i < 60; i++) {
+      c.scrubTo(1999 - i * 100, 150 + i * 60);
+      c.tick(16.7);
+      expect(c.view.focus).toBeLessThanOrEqual(last);
+      const s = (last - c.view.focus) / c.view.yearsPerScreen;
+      if (i > 12) expect(Math.abs(s - step)).toBeLessThan(0.05); // no jerks
+      step = s;
+      last = c.view.focus;
+    }
+    c.endScrub();
+    for (let i = 0; i < 90; i++) c.tick(16.7);
+    expect(c.view.focus).toBeCloseTo(1999 - 5900, -1);
+    expect(c.scrubbing).toBe(false);
+  });
+  it("needs one window for all of history", () => {
+    const w = wholeHistory(defaultConfig);
+    const step = 16384 / 2 ** w.level / 128;
+    expect(w.start).toBeLessThanOrEqual(-9999);
+    expect(w.start + step * (w.samples - 1)).toBeGreaterThanOrEqual(2023);
   });
 });
 

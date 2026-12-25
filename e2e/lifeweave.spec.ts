@@ -82,6 +82,45 @@ test("day mode turns the ground pale, redraws strands and is remembered", async 
   expect(errors).toEqual([]);
 });
 
+test("the time rail travels by drag, tap and keyboard, without waiting for data", async ({ page }) => {
+  const errors = await open(page, "#v1-at-2-1960-160");
+  await landed(page);
+  const rail = page.getByRole("slider", { name: "Travel through time" });
+  const year = async () => Number(await rail.getAttribute("aria-valuenow"));
+  const box = (await rail.boundingBox())!;
+  await page.evaluate(() => {
+    const d = __lifeweave.engine.o.data;
+    const window_ = d.window.bind(d);
+    (globalThis as any).asked = 0;
+    d.window = (...a: any[]) => ((globalThis as any).asked++, window_(...a));
+  });
+
+  const thumb = (await rail.locator(".thumb").boundingBox())!;
+  const x = thumb.x + 10;
+  const y = thumb.y + thumb.height / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  for (const d of [30, 90, 160, 230]) await page.mouse.move(x, y + d);
+  await expect(rail.locator(".bubble strong")).toHaveText(/\d/);
+  await expect.poll(year, { timeout: 60_000 }).toBeLessThan(1500);
+  expect(await page.evaluate(() => (globalThis as any).asked)).toBeLessThanOrEqual(1);
+  await page.mouse.up();
+  await landed(page);
+  const there = await year();
+  expect(there).toBeLessThan(1500);
+  await expect(page).toHaveURL(/#v1-at-2-(?!1960)/);
+
+  await page.mouse.click(x, box.y + box.height * 0.9);
+  await landed(page);
+  expect(await year()).toBeLessThan(-3000);
+
+  await rail.focus();
+  await page.keyboard.press("End");
+  await landed(page);
+  expect(await year()).toBeGreaterThan(1980);
+  expect(errors).toEqual([]);
+});
+
 test("refuses a year it has no data for, kindly", async ({ page }) => {
   await open(page);
   await page.getByLabel("Born in").fill("1850");

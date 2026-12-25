@@ -53,12 +53,12 @@ export class RulerCanvas {
       g.fillText(formatYear(t).replace(" BCE", w < 80 ? " BC" : " BCE"), 19, at);
     }
     g.shadowBlur = 0;
-    g.fillStyle = this.tone.mark;
+    g.strokeStyle = this.tone.mark;
+    g.lineWidth = 2;
     g.beginPath();
-    g.moveTo(0, mid - 5);
-    g.lineTo(7, mid);
-    g.lineTo(0, mid + 5);
-    g.fill();
+    g.moveTo(5, mid);
+    g.lineTo(15, mid);
+    g.stroke();
   }
 }
 

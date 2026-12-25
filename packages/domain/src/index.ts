@@ -6,6 +6,7 @@ export * from "./helix.ts";
 export * from "./layout.ts";
 export * from "./metric.ts";
 export * from "./quality.ts";
+export * from "./rail.ts";
 export * from "./random.ts";
 export * from "./region.ts";
 export * from "./scene.ts";

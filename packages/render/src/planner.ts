@@ -43,6 +43,13 @@ export interface WindowPlan {
   cohorts: boolean;
 }
 
+/** One coarse window over all of history. With it loaded, travelling at any speed needs nothing more. */
+export function wholeHistory(config: AppConfig): WindowPlan {
+  const { span, lod, rail } = config;
+  const step = span.rootSpanYears / 2 ** rail.wideLevel / span.samplesPerTile;
+  return { level: rail.wideLevel, start: span.rootEndYear - step * (lod.wideSamples - 1), samples: lod.wideSamples, cohorts: false };
+}
+
 /** The next window to load, or null if the one in hand still covers the view. */
 export function planWindow(v: ViewState, paint: { metric: string; mode: Mode }, have: (WindowPlan & { metric: string; mode: Mode; step: number }) | null, lod: LodPolicy, config: AppConfig): WindowPlan | null {
   const level = lod.level(v.yearsPerScreen, have?.level ?? null);

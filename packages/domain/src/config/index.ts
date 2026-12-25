@@ -9,6 +9,7 @@ import gdpPerCapita from "../../../../config/metrics/gdpPerCapita.json";
 import lifeExpectancy from "../../../../config/metrics/lifeExpectancy.json";
 import population from "../../../../config/metrics/population.json";
 import schooling from "../../../../config/metrics/schooling.json";
+import rail from "../../../../config/rail.json";
 import span from "../../../../config/span.json";
 import theme from "../../../../config/theme.json";
 import { AppConfigSchema, type AppConfig } from "./schema.ts";
@@ -19,4 +20,4 @@ export function parseConfig(raw: unknown): AppConfig {
   return r.data;
 }
 
-export const defaultConfig: AppConfig = parseConfig({ eras, everBorn, span, geometry, lod, budgets, theme, features, metrics: [population, lifeExpectancy, schooling, gdpPerCapita] });
+export const defaultConfig: AppConfig = parseConfig({ rail, eras, everBorn, span, geometry, lod, budgets, theme, features, metrics: [population, lifeExpectancy, schooling, gdpPerCapita] });

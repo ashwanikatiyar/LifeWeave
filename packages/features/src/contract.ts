@@ -46,6 +46,11 @@ export interface CablePort {
   facing(region: number, window: number | null, year: Year): Promise<number>;
   capture(width: number, height: number, o?: { view?: ViewState; progress?: (p: number) => void }): Promise<HTMLCanvasElement>;
   view(): ViewState;
+  /** Follows a year that keeps changing, as while the time rail is dragged. */
+  scrub(year: Year, yearsPerScreen: number): void;
+  endScrub(): void;
+  /** The cable's thickness through time. */
+  profile: { years: ArrayLike<number>; radius: ArrayLike<number> };
 }
 
 /** What differs between hosts: a website, an embedded page, a native shell. */

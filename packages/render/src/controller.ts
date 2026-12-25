@@ -44,7 +44,34 @@ export class ViewController {
     on("dblclick", (e) => this.zoomTo(this.view.yearsPerScreen / 6, this.yearAt(e.clientY)));
   }
 
+  private scrub: { focus: Year; yearsPerScreen: number; held: boolean } | null = null;
+  /** True from the first touch of the time rail until the cable has caught up with it. */
+  get scrubbing() {
+    return this.scrub !== null;
+  }
+
+  /** Glides towards a year and zoom that keep changing, as when someone drags the time rail. */
+  scrubTo(focus: Year, yearsPerScreen: number) {
+    if (!this.scrub) this.touched();
+    this.spin = this.drift = this.glide = 0;
+    this.scrub = { focus, yearsPerScreen: clamp(yearsPerScreen, 1, this.widest), held: true };
+  }
+  endScrub() {
+    if (this.scrub) this.scrub.held = false;
+  }
+
+  private follow(dt: number): boolean {
+    const s = this.scrub!;
+    const k = this.reducedMotion ? 1 : 1 - Math.exp(-dt / this.config.rail.followMs);
+    const yps = this.view.yearsPerScreen * (s.yearsPerScreen / this.view.yearsPerScreen) ** k;
+    this.view = this.bound({ ...travel({ ...this.view, yearsPerScreen: yps }, (s.focus - this.view.focus) * k, this.config.geometry), yearsPerScreen: yps });
+    const near = Math.abs(s.focus - this.view.focus) < yps * 0.0008 && Math.abs(Math.log(s.yearsPerScreen / yps)) < 0.002;
+    if (near && !s.held) this.scrub = null;
+    return !near || !s.held;
+  }
+
   private touched() {
+    this.scrub = null;
     this.drifting = false;
     this.flight?.done();
     this.flight = null;
@@ -189,6 +216,7 @@ export class ViewController {
   /** Settles when the flight lands or the person takes over. */
   fly(target: FlyTarget, ms = 1600): Promise<void> {
     this.flight?.done();
+    this.scrub = null;
     this.drifting = false;
     this.spin = this.drift = this.glide = this.unwound = 0;
     const from = this.view;
@@ -203,6 +231,7 @@ export class ViewController {
 
   /** Advances motion; true while anything moves. */
   tick(dt: number): boolean {
+    if (this.scrub) return this.follow(dt);
     if (this.flight) {
       const f = this.flight;
       f.t = Math.min(1, f.t + dt / f.ms);

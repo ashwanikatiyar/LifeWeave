@@ -8,6 +8,7 @@
     "sound": { "enabled": true },
     "family": { "enabled": true, "maxRelatives": 8 },
     "share": { "enabled": true },
+    "poster": { "enabled": true },
     "gallery": { "enabled": false }
   }
 }

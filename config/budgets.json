@@ -1,0 +1,16 @@
+{
+  "$comment": "Limits the engine keeps to. Tiers are tried from the top; the governor steps down before frames drop.",
+  "tileCacheMB": 96,
+  "targetFrameMs": 16.7,
+  "slowFrameMs": 24,
+  "fastFrameMs": 13,
+  "idleMs": 2000,
+  "tiers": [
+    { "id": "ultra", "pixelRatio": 2, "fibres": 26000, "strands": 6000, "bloom": true },
+    { "id": "high", "pixelRatio": 1.6, "fibres": 15000, "strands": 5000, "bloom": true },
+    { "id": "medium", "pixelRatio": 1.25, "fibres": 8000, "strands": 3500, "bloom": true },
+    { "id": "low", "pixelRatio": 1, "fibres": 4000, "strands": 2200, "bloom": false },
+    { "id": "minimum", "pixelRatio": 0.7, "fibres": 1800, "strands": 1400, "bloom": false }
+  ],
+  "startTier": { "desktop": "high", "phone": "medium" }
+}

@@ -1,0 +1,6 @@
+{
+  "$comment": "Turn any feature on or off. Order here is the order on screen.",
+  "features": {
+    "gallery": { "enabled": false }
+  }
+}

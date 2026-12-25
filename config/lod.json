@@ -1,0 +1,14 @@
+{
+  "$comment": "How much detail to draw. Years are 'years visible on screen'.",
+  "windowSamples": 256,
+  "wideSamples": 1024,
+  "windowMargin": 1.7,
+  "bundleToStrandYears": [900, 560],
+  "crossFadeMs": 200,
+  "minStrandPx": 0.6,
+  "bundleRings": 340,
+  "bundleSides": 9,
+  "strandRings": 40,
+  "strandSides": 8,
+  "fibreSegments": 150
+}

@@ -1,0 +1,8 @@
+{
+  "$comment": "People ever born, by benchmark year. Read from the source on 21 December 2026.",
+  "source": { "title": "Population Reference Bureau: How many people have ever lived on Earth?", "page": "https://www.prb.org/articles/how-many-people-have-ever-lived-on-earth/" },
+  "benchmarks": [
+    [-7999, 8993889771], [1, 55019222125], [1200, 81610565125], [1650, 94392567578], [1750, 97564499091], [1850, 101610739100],
+    [1900, 104510976956], [1950, 107901175171], [2000, 113966170055], [2010, 115330173460], [2022, 117020448575], [2035, 118779027464]
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "$comment": "Shape of the cable. World units: the screen is viewHeight units tall at the cable's axis.",
+  "viewHeight": 10,
+  "gamma": 0.4,
+  "overviewRadius": 2.0,
+  "closeRadius": 2.0,
+  "radiusZoomYears": [7000, 500],
+  "twist": { "cable": 0.5, "rope": -0.8, "bundle": 1.35, "strand": 5.5 },
+  "packing": { "strandFit": 0.92, "strandInset": 0.9, "ropeGap": 0.97, "iterations": 14, "gravity": 0.06, "smoothing": 30 },
+  "openEnd": { "years": 0.055, "splay": 0.9 }
+}

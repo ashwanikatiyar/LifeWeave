@@ -1,0 +1,11 @@
+[
+  { "from": -9999, "name": "First farms" },
+  { "from": -3999, "name": "First cities" },
+  { "from": -1199, "name": "Iron and empires" },
+  { "from": 500, "name": "Faith and trade" },
+  { "from": 1450, "name": "Oceans joined" },
+  { "from": 1760, "name": "Coal and steam" },
+  { "from": 1914, "name": "World wars" },
+  { "from": 1946, "name": "The great acceleration" },
+  { "from": 1990, "name": "The connected age" }
+]

@@ -1,0 +1,28 @@
+{
+  "$comment": "The whole look. Colours are OKLCH: [lightness, chroma, hue].",
+  "anchors": {
+    "africa": { "oklch": [0.85, 0.11, 85], "lat": 2, "lon": 20 },
+    "europe": { "oklch": [0.80, 0.10, 195], "lat": 51, "lon": 12 },
+    "west-central-asia": { "oklch": [0.72, 0.12, 300], "lat": 36, "lon": 54 },
+    "asia": { "oklch": [0.80, 0.13, 160], "lat": 26, "lon": 100 },
+    "oceania": { "oklch": [0.80, 0.11, 40], "lat": -18, "lon": 150 },
+    "americas": { "oklch": [0.78, 0.12, 0], "lat": 8, "lon": -82 }
+  },
+  "anchorSharpness": 2.6,
+  "homeWeight": 2.2,
+  "lightness": [0.66, 0.93],
+  "chroma": [0.04, 0.13],
+  "maxChroma": 0.16,
+  "hueNudge": 12,
+  "smoothingSamples": 3,
+  "noValue": [0.62, 0.012, 260],
+  "estimatedChromaLoss": 0.4,
+  "background": { "top": [0.19, 0.035, 268], "bottom": [0.10, 0.022, 262], "glow": [0.30, 0.05, 235] },
+  "thread": [0.90, 0.13, 88],
+  "arc": [0.92, 0.07, 200],
+  "you": [0.97, 0.03, 95],
+  "strandGlow": 0.32,
+  "fibreGlow": 0.6,
+  "dim": 0.22,
+  "bloom": { "strength": 0.3, "radius": 0.6, "threshold": 0.55 }
+}

@@ -165,7 +165,16 @@ function material(kind: TubeKind, g: GpuState, ids = false): THREE.Material {
     if (kind === "highlight") lit = mix(base, g.you, 0.12).mul(wrap.mul(0.8).add(0.3)).mul(fibre.mul(0.95).add(0.5)).add(mix(base, vec3(1), 0.5).mul(gloss.mul(0.4))).add(g.you.mul(edge.mul(0.7)));
     else lit = lit.mul(vCoat.w);
     // Strands thinner than a pixel give up light instead of flickering.
-    return T.vec4(lit.mul(vCoat.z.div(0.42).clamp(0.6, 1)), 1);
+    const thin = vCoat.z.div(0.42).clamp(0.6, 1).toVar();
+    const night = lit.mul(thin);
+
+    // By day the same silk is drawn as a dyed thread: shaded in its own colour, fading into the paper.
+    let dyed = base.mul(wrap.mul(0.62).add(0.5)).mul(fibre.mul(0.62).add(0.7));
+    dyed = dyed.add(mix(base, vec3(1), 0.7).mul(gloss.mul(0.26))).add(base.mul(sheen.mul(0.12)));
+    dyed = dyed.mul(mix(1, 0.62, edge)).mul(mix(0.82, 1.03, depth));
+    if (kind === "highlight") dyed = mix(dyed.mul(1.35), g.you, edge.mul(0.95).clamp(0, 1));
+    else dyed = mix(g.paper, dyed, vCoat.w.mul(mix(0.7, 1, depth)).mul(thin));
+    return T.vec4(mix(night, dyed, g.day), 1);
   })();
   if (ids) {
     const row: N = varying(tube.y, "tubeRow");

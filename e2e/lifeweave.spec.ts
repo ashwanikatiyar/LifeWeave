@@ -57,6 +57,31 @@ test("finds a visitor's strand and puts it in the address", async ({ page }) => 
   expect(errors).toEqual([]);
 });
 
+test("day mode turns the ground pale, redraws strands and is remembered", async ({ page }) => {
+  const errors = await open(page, "#v1-at-2-1500-800");
+  const sky = async () => {
+    const png = (await page.screenshot({ clip: { x: 1180, y: 200, width: 60, height: 60 } })).toString("base64");
+    return page.evaluate(async (b64) => {
+      const bmp = await createImageBitmap(await (await fetch(`data:image/png;base64,${b64}`)).blob());
+      const c = new OffscreenCanvas(60, 60).getContext("2d")!;
+      c.drawImage(bmp, 0, 0);
+      const d = c.getImageData(0, 0, 60, 60).data;
+      return { mean: d.reduce((s, v, i) => (i % 4 < 3 ? s + v : s), 0) / (60 * 60 * 3) };
+    }, png);
+  };
+  await landed(page);
+  expect((await sky()).mean).toBeLessThan(60);
+  const toggle = page.getByRole("button", { name: "Day mode" });
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-pressed", "true");
+  await page.waitForFunction(() => __lifeweave.engine.gpu.window.mode === "day" && __lifeweave.engine.gpu.day.value === 1 && __lifeweave.engine.still > 300, null, { timeout: 60_000 });
+  expect((await sky()).mean).toBeGreaterThan(225);
+  await page.reload();
+  await page.waitForFunction(() => "__lifeweave" in window, null, { timeout: 90_000 });
+  await expect(toggle).toHaveAttribute("aria-pressed", "true");
+  expect(errors).toEqual([]);
+});
+
 test("refuses a year it has no data for, kindly", async ({ page }) => {
   await open(page);
   await page.getByLabel("Born in").fill("1850");

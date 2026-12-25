@@ -3,7 +3,7 @@
  * of the share link and card. The shell never names a feature; it walks the registry.
  */
 import type { DataSource, HistoryTable, Manifest } from "@lifeweave/data";
-import type { AppConfig, CohortId, ForecastProvider, HistoryEvent, Journey, MetricRegistry, RegionTable, SceneSpec, SharePart, ViewState, Year } from "@lifeweave/domain";
+import type { AppConfig, CohortId, ForecastProvider, HistoryEvent, Journey, MetricRegistry, Mode, RegionTable, SceneSpec, SharePart, ViewState, Year } from "@lifeweave/domain";
 import type { FlyTarget } from "@lifeweave/render";
 import type { IconName } from "@lifeweave/ui";
 import type { ComponentType } from "react";
@@ -29,6 +29,7 @@ export interface AppState {
   /** Open panel: "you", "share", a dock feature's id, a popup feature's id, or null. */
   panel: string | null;
   metric: string;
+  mode: Mode;
   selection: Selection | null;
   eventId: string | null;
   intro: boolean;

@@ -27,6 +27,10 @@
 | Asia's chroma above its own limit | Limit raised to 0.13 | The two values conflicted |
 | Amplify, server-rendered link previews | Static export, one preview image | The contest was dropped |
 
+## Night and day
+
+At night, fibres, beads and threads add light. That cannot work on a pale ground, so each shader returns light or ink depending on one uniform, `day`, and a single blend mode serves both. The switch is therefore a smooth fade with no shader rebuilds. Strand colours come from the same mapping with different limits: by day, more means deeper instead of brighter. `themeFor(theme, mode)` lays the `day` block of `theme.json` over the night values.
+
 ## A frame
 
 1. `ViewController` applies gestures or a flight to the `ViewState`.

@@ -1,6 +1,6 @@
 /** Decides what to load and draw for a view. Pure functions: no GPU, easily tested. */
 import type { WindowData } from "@lifeweave/data";
-import { hash01, lifeSpan, slotOf, windowsAlive, type AppConfig, type RegionTable, type SceneSpec, type ViewState } from "@lifeweave/domain";
+import { hash01, lifeSpan, slotOf, windowsAlive, type AppConfig, type Mode, type RegionTable, type SceneSpec, type ViewState } from "@lifeweave/domain";
 import type { FibreInstance } from "./layers/fibres.ts";
 import type { TubeInstance } from "./layers/tubes.ts";
 
@@ -44,12 +44,12 @@ export interface WindowPlan {
 }
 
 /** The next window to load, or null if the one in hand still covers the view. */
-export function planWindow(v: ViewState, metric: string, have: (WindowPlan & { metric: string; step: number }) | null, lod: LodPolicy, config: AppConfig): WindowPlan | null {
+export function planWindow(v: ViewState, paint: { metric: string; mode: Mode }, have: (WindowPlan & { metric: string; mode: Mode; step: number }) | null, lod: LodPolicy, config: AppConfig): WindowPlan | null {
   const level = lod.level(v.yearsPerScreen, have?.level ?? null);
   const step = config.span.rootSpanYears / 2 ** level / config.span.samplesPerTile;
   const samples = lod.samples(v.yearsPerScreen);
   const cohorts = level >= config.span.cohortMinLevel && lod.detail(v.yearsPerScreen * 0.8) > 0;
-  if (have && have.level === level && have.samples === samples && have.metric === metric && (have.cohorts || !cohorts)) {
+  if (have && have.level === level && have.samples === samples && have.metric === paint.metric && have.mode === paint.mode && (have.cohorts || !cohorts)) {
     const reach = v.yearsPerScreen * 0.62;
     const last = Math.min(v.focus + reach, config.span.lastYear);
     const first = Math.max(v.focus - reach, config.span.firstYear);

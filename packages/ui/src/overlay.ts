@@ -3,8 +3,16 @@ import { formatYear, resolutionFor, ticks, type ViewState } from "@lifeweave/dom
 
 export class RulerCanvas {
   private readonly ctx: CanvasRenderingContext2D;
+  private tone = { line: "214 228 240", ground: "7 11 22", mark: "#f4d47c" };
   constructor(private readonly canvas: HTMLCanvasElement, private readonly first: number, private readonly last: number) {
     this.ctx = canvas.getContext("2d")!;
+  }
+
+  /** Canvas cannot use CSS variables, so read them once whenever the mode changes. */
+  restyle(): void {
+    const css = getComputedStyle(this.canvas);
+    const get = (k: string) => css.getPropertyValue(k).trim();
+    this.tone = { line: get("--ruler"), ground: get("--ground"), mark: get("--gold") };
   }
 
   /** `raised`: how far the focus year sits above the middle, in pixels. */
@@ -24,7 +32,7 @@ export class RulerCanvas {
     const y = (year: number) => mid - ((year - v.focus) / v.yearsPerScreen) * h;
     const from = Math.max(this.first, v.focus - v.yearsPerScreen * (0.52 + raised / h));
     const to = Math.min(this.last + 1, v.focus + v.yearsPerScreen * 0.52);
-    g.strokeStyle = "rgb(214 228 240 / 26%)";
+    g.strokeStyle = `rgb(${this.tone.line} / 30%)`;
     g.lineWidth = 1;
     g.beginPath();
     g.moveTo(9.5, Math.max(0, y(to)));
@@ -36,16 +44,16 @@ export class RulerCanvas {
     g.stroke();
     g.font = `${w < 80 ? 11.5 : 12.5}px "Commissioner Variable", Commissioner, system-ui, sans-serif`;
     g.textBaseline = "middle";
-    g.shadowColor = "rgb(4 7 15)";
+    g.shadowColor = `rgb(${this.tone.ground})`;
     g.shadowBlur = 6;
     for (const t of ticks({ start: from, end: to }, Math.max(4, h / 84))) {
       const at = y(t);
       const near = 1 - Math.min(1, Math.abs(at - mid) / (h / 2));
-      g.fillStyle = `rgb(222 230 238 / ${Math.round(42 + near * 46)}%)`;
+      g.fillStyle = `rgb(${this.tone.line} / ${Math.round(48 + near * 44)}%)`;
       g.fillText(formatYear(t).replace(" BCE", w < 80 ? " BC" : " BCE"), 19, at);
     }
     g.shadowBlur = 0;
-    g.fillStyle = "#f4d47c";
+    g.fillStyle = this.tone.mark;
     g.beginPath();
     g.moveTo(0, mid - 5);
     g.lineTo(7, mid);

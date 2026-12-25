@@ -1,7 +1,7 @@
 /** Fine glowing threads over the strands: they carry the light at the edges and the frayed open end. */
 import * as THREE from "three/webgpu";
 import { shaderLibrary, type GpuState } from "../gpu-state.ts";
-import { T, type N } from "../tsl.ts";
+import { glowOrInk, T, type N } from "../tsl.ts";
 
 export interface FibreInstance {
   rope: number;
@@ -120,10 +120,12 @@ function material(perStrand: boolean, g: GpuState): THREE.Material {
 
   m.colorNode = Fn(() => {
     const soft = float(1).sub(vAcross.mul(vAcross));
-    return vec4(vLight.rgb.mul(vLight.a).mul(soft).mul(g.theme.fibreGlow), 1);
+    const night = vec4(vLight.rgb.mul(vLight.a).mul(soft).mul(g.theme.fibreGlow), 0);
+    const cover = vLight.a.mul(soft).mul(0.5).clamp(0, 0.8);
+    const day = vec4(vLight.rgb.mul(0.5).mul(cover), cover);
+    return mix(night, day, g.day);
   })();
-  m.transparent = true;
-  m.blending = THREE.AdditiveBlending;
+  glowOrInk(m);
   m.depthWrite = false;
   m.side = THREE.DoubleSide;
   return m;

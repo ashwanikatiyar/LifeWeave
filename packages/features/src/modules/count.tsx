@@ -29,7 +29,7 @@ export const count = defineFeature({
       <section>
         <h3>Your place in the count</h3>
         <p>
-          You are roughly human number <strong style={{ fontWeight: 600, color: "var(--gold)" }}>{roundCount(everBorn(person.year, benchmarks))}</strong>.
+          You are roughly human number <strong style={{ fontWeight: 600, color: "var(--link)" }}>{roundCount(everBorn(person.year, benchmarks))}</strong>.
         </p>
         <button type="button" className="lw-link" aria-expanded={open} onClick={() => setOpen(!open)}>
           How sure is that?

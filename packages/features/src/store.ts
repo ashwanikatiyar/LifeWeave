@@ -1,8 +1,9 @@
+import type { Mode } from "@lifeweave/domain";
 import { createStore, type StoreApi } from "zustand/vanilla";
 import type { AppState } from "./contract.ts";
 
-export const createAppStore = (metric: string): StoreApi<AppState> =>
-  createStore<AppState>(() => ({ person: null, panel: null, metric, selection: null, eventId: null, intro: true, playing: false, toast: null, own: {} }));
+export const createAppStore = (metric: string, mode: Mode = "night"): StoreApi<AppState> =>
+  createStore<AppState>(() => ({ person: null, panel: null, metric, mode, selection: null, eventId: null, intro: true, playing: false, toast: null, own: {} }));
 
 export function patchOwn(store: StoreApi<AppState>, id: string, initial: object, patch: object) {
   store.setState((s) => ({ own: { ...s.own, [id]: { ...initial, ...(s.own[id] as object | undefined), ...patch } } }));

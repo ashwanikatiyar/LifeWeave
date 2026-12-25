@@ -1,12 +1,12 @@
 /** The composition root: wires data, renderer, features and interface together. The only place that knows them all. */
 import type { DataSource } from "@lifeweave/data";
-import { denormalise, formatTick, mergeScenes, MetricRegistry, noForecast, normalise, oklchToCss, PlaceAndMeasure, RegionTable, regionColour, type AppConfig, type MetricDescriptor } from "@lifeweave/domain";
+import { denormalise, formatTick, mergeScenes, MetricRegistry, noForecast, normalise, oklchToCss, PlaceAndMeasure, RegionTable, regionColour, themeFor, type AppConfig, type MetricDescriptor, type Mode, type ThemeConfig } from "@lifeweave/domain";
 import { loadContent } from "@lifeweave/domain/content";
 import {
   createAppStore, enabledFeatures, FindForm, fragmentFor, isShowing, openEvent, openFragment, ownState, patchOwn, showPerson, useApp, type AnyFeature, type AppState, type FeatureContext, type Platform,
 } from "@lifeweave/features";
 import { CableEngine, type FrameInfo } from "@lifeweave/render";
-import { describeView, Dock, LabelLayer, RulerCanvas, Sheet, type IconName } from "@lifeweave/ui";
+import { describeView, Dock, Icon, LabelLayer, RulerCanvas, Sheet, type IconName } from "@lifeweave/ui";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { StoreApi } from "zustand";
 
@@ -41,10 +41,10 @@ export function Lifeweave(props: LifeweaveProps) {
       const history = await data.history();
       if (gone) return;
       const metrics = new MetricRegistry(config.metrics);
-      const store = createAppStore(metrics.all[0].id);
+      const store = createAppStore(metrics.all[0].id, rememberedMode());
       const features = enabledFeatures(config);
       engine = await CableEngine.create({
-        canvas: canvas.current!, config, data, opened, view: OPENING, tier: debug?.get("tier") ?? undefined, metric: metrics.all[0].id,
+        canvas: canvas.current!, config, data, opened, view: OPENING, tier: debug?.get("tier") ?? undefined, metric: metrics.all[0].id, mode: store.getState().mode,
         onFrame: (f) => frame.current(f),
         onPick: (h) => {
           const s = store.getState();
@@ -81,11 +81,15 @@ export function Lifeweave(props: LifeweaveProps) {
       const compose = (s: AppState) => mergeScenes(features.filter((f) => isShowing(f, s)).map((f) => f.scene?.(s, ownState(s, f), next)));
       store.subscribe((s, was) => {
         if (s.metric !== was.metric) e.setMetric(s.metric);
+        if (s.mode !== was.mode) {
+          e.setMode(s.mode);
+          remember(s.mode);
+        }
         if (s.panel !== was.panel) {
           for (const f of features) if (isShowing(f, was) && !isShowing(f, s)) f.onLeave?.(next);
           for (const f of features) if (!isShowing(f, was) && isShowing(f, s)) f.onEnter?.(next);
         }
-        if (s.own !== was.own || s.panel !== was.panel || s.person !== was.person || s.selection !== was.selection || s.eventId !== was.eventId || s.playing !== was.playing) e.setScene(compose(s));
+        if (s.own !== was.own || s.panel !== was.panel || s.person !== was.person || s.selection !== was.selection || s.eventId !== was.eventId || s.playing !== was.playing || s.mode !== was.mode) e.setScene(compose(s));
       });
 
       // A shared link opens straight into what was shared.
@@ -123,7 +127,7 @@ export function Lifeweave(props: LifeweaveProps) {
   }, []);
 
   return (
-    <div className="lw" data-sheet={undefined} id="lifeweave">
+    <div className="lw" data-mode={rememberedMode()} id="lifeweave">
       {ctx ? <Interface ctx={ctx} frame={frame} canvas={canvas} /> : null}
       <canvas ref={canvas} className="lw-stage" tabIndex={0} role="img" aria-label="The cable of human history. Arrow keys turn it and move through time, plus and minus zoom. The About panel has the same data as a list." style={{ order: -1 }} />
       {!ctx && (
@@ -151,6 +155,8 @@ function Interface({ ctx, frame, canvas }: { ctx: FeatureContext; frame: React.R
   const intro = useApp(ctx, (s) => s.intro);
   const playing = useApp(ctx, (s) => s.playing);
   const message = useApp(ctx, (s) => s.toast);
+  const mode = useApp(ctx, (s) => s.mode);
+  const drawRuler = useRef<RulerCanvas | null>(null);
   const ruler = useRef<HTMLCanvasElement>(null);
   const labels = useRef<HTMLDivElement>(null);
   const year = useRef<HTMLDivElement>(null);
@@ -159,6 +165,8 @@ function Interface({ ctx, frame, canvas }: { ctx: FeatureContext; frame: React.R
 
   useEffect(() => {
     const r = new RulerCanvas(ruler.current!, config.span.firstYear, config.span.lastYear);
+    drawRuler.current = r;
+    r.restyle();
     const l = new LabelLayer(labels.current!, (id) => id.startsWith("event:") && !store.getState().playing && openEvent(ctx, id.slice(6)));
     let timer: ReturnType<typeof setTimeout> | undefined;
     const put = (el: HTMLElement | null, text: string) => el && el.textContent !== text && (el.textContent = text);
@@ -188,6 +196,15 @@ function Interface({ ctx, frame, canvas }: { ctx: FeatureContext; frame: React.R
     root.dataset.playing = String(playing);
   }, [panel, intro, playing]);
 
+  useLayoutEffect(() => {
+    const root = document.getElementById("lifeweave")!;
+    root.dataset.mode = mode;
+    const ground = getComputedStyle(root).getPropertyValue("--night").trim();
+    document.documentElement.style.background = document.body.style.background = ground;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", ground);
+    drawRuler.current?.restyle();
+  }, [mode]);
+
   const showing = features.filter((f) => (f.placement === "you" || f.placement === "share" ? panel === f.placement : panel === f.id));
   const stage = playing ? showing.find((f) => f.Stage) : undefined;
   const dock = useMemo(() => {
@@ -212,9 +229,14 @@ function Interface({ ctx, frame, canvas }: { ctx: FeatureContext; frame: React.R
       <canvas ref={ruler} className="lw-ruler" aria-hidden="true" style={{ zIndex: 2 }} />
       <div ref={labels} className="lw-labels" style={{ zIndex: 2 }} />
       <header className="lw-head" style={{ zIndex: 3 }}>
+        <div className="bar">
         <button type="button" className="mark" title="See all of history" onClick={() => (store.setState({ panel: null, intro: false, selection: null, eventId: null }), void ctx.cable.fly({ focus: -3950, yearsPerScreen: 13400, tilt: 0 }, 2600))}>
           Lifeweave
         </button>
+        <button type="button" className="lw-icon" aria-label="Day mode" aria-pressed={mode === "day"} title={mode === "day" ? "Switch to night" : "Switch to day"} onClick={() => store.setState({ mode: mode === "day" ? "night" : "day" })}>
+          <Icon name={mode === "day" ? "moon" : "sun"} />
+        </button>
+        </div>
         <div className="year" ref={year} />
         <div className="era" ref={era} />
       </header>
@@ -258,8 +280,26 @@ function Bound({ ctx, f, as }: { ctx: FeatureContext; f: AnyFeature; as: "Panel"
   return <View ctx={ctx} own={own} set={set} />;
 }
 
+const MODE_KEY = "lifeweave.mode";
+/** The visitor's last choice; night until they make one. Storage can be blocked, and then nothing is remembered. */
+function rememberedMode(): Mode {
+  try {
+    return localStorage.getItem(MODE_KEY) === "day" ? "day" : "night";
+  } catch {
+    return "night";
+  }
+}
+function remember(mode: Mode) {
+  try {
+    localStorage.setItem(MODE_KEY, mode);
+  } catch {
+    // It still works for this visit.
+  }
+}
+
 function Key({ ctx, note }: { ctx: FeatureContext; note: React.RefObject<HTMLParagraphElement | null> }) {
   const id = useApp(ctx, (s) => s.metric);
+  const mode = useApp(ctx, (s) => s.mode);
   const m = ctx.metrics.get(id);
   return (
     <div className="lw-key" style={{ zIndex: 3 }}>
@@ -270,7 +310,7 @@ function Key({ ctx, note }: { ctx: FeatureContext; note: React.RefObject<HTMLPar
           </button>
         ))}
       </div>
-      <div className="ramp" style={{ background: ramp(ctx.config, m) }} />
+      <div className="ramp" style={{ background: ramp(themeFor(ctx.config.theme, mode), m) }} />
       <div className="ends">
         <span>{formatTick(m, m.display[0])}</span>
         <span>{formatTick(m, denormalise(m, 0.5))}</span>
@@ -281,9 +321,9 @@ function Key({ ctx, note }: { ctx: FeatureContext; note: React.RefObject<HTMLPar
   );
 }
 
-function ramp(config: AppConfig, m: MetricDescriptor): string {
-  const map = new PlaceAndMeasure(config.theme);
-  const base = regionColour({ lat: 26, lon: 100, rope: "asia" }, config.theme);
+function ramp(theme: ThemeConfig, m: MetricDescriptor): string {
+  const map = new PlaceAndMeasure(theme);
+  const base = regionColour({ lat: 26, lon: 100, rope: "asia" }, theme);
   const stops = [0, 0.25, 0.5, 0.75, 1].map((t) => oklchToCss(map.oklch(base, normalise(m, denormalise(m, t)), true)));
   return `linear-gradient(90deg in oklab, ${stops.join(", ")})`;
 }

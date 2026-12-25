@@ -40,13 +40,13 @@ describe("figures match their sources", () => {
 describe("windows", () => {
   const get = async (start: number, level: number, cohorts = true) => {
     const got: WindowData[] = [];
-    await svc.window({ level, start, samples: 128, metric: "lifeExpectancy", cohorts }, (w) => got.push(w));
+    await svc.window({ level, start, samples: 128, metric: "lifeExpectancy", mode: "night", cohorts }, (w) => got.push(w));
     return got;
   };
   it("delivers coarse data first, then the full detail", async () => {
     const fresh = await DataService.open(provider(), defaultConfig);
     const got: WindowData[] = [];
-    await fresh.window({ level: 7, start: 1900, samples: 124, metric: "population", cohorts: true }, (w) => got.push(w));
+    await fresh.window({ level: 7, start: 1900, samples: 124, metric: "population", mode: "night", cohorts: true }, (w) => got.push(w));
     expect(got.map((w) => w.complete)).toEqual([false, true]);
     expect(got[0].hasCohorts).toBe(false);
     expect(got[1].hasCohorts).toBe(true);
@@ -84,7 +84,7 @@ describe("damaged files", () => {
     });
     const s = await DataService.open(p, defaultConfig);
     const got: WindowData[] = [];
-    await s.window({ level: 7, start: 1900, samples: 100, metric: "population", cohorts: false }, (w) => got.push(w));
+    await s.window({ level: 7, start: 1900, samples: 100, metric: "population", mode: "night", cohorts: false }, (w) => got.push(w));
     expect(got.at(-1)!.regions.every(Number.isFinite)).toBe(true);
   });
 });

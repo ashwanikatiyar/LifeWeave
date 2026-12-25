@@ -38,7 +38,7 @@ Dependencies point one way, and `node tools/check-architecture.mjs` fails the bu
 
 | To change | Edit |
 |---|---|
-| Colours, glow, background | `config/theme.json` |
+| Colours, glow, background, stars, for night and day | `config/theme.json` |
 | Twist, thickness, packing | `config/geometry.json` |
 | When detail appears | `config/lod.json` |
 | Quality tiers, memory | `config/budgets.json` |

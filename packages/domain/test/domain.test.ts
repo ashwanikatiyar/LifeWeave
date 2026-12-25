@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   birthSpan, computeLayout, decodeShare, encodeShare, formatPeople, formatSpan, formatYear, greatCircle, hash01, linearToOklab, oklabDistance, oklabToLinear, oklabToOklch,
-  oklchToOklab, PlaceAndMeasure, radialScale, regionColour, RegionTable, slotOf, strandCentre, ticks, tokenYear, toTimePoint, toYear, travel, windowOf, windowsAlive, yearToken,
+  oklchToOklab, PlaceAndMeasure, radialScale, regionColour, RegionTable, slotOf, strandCentre, themeFor, ticks, tokenYear, toTimePoint, toYear, travel, windowOf, windowsAlive, yearToken,
   type Region, type Vec3, type ViewState,
 } from "../src/index.ts";
 import { defaultConfig, parseConfig } from "../src/config/index.ts";
@@ -91,6 +91,24 @@ describe("colour", () => {
       }
     }
   });
+});
+
+it("day mode: more is deeper, every strand stands clear of the paper", () => {
+  const day = themeFor(theme, "day");
+  const map = new PlaceAndMeasure(day);
+  const paper = oklchToOklab(day.background.top);
+  for (const r of new RegionTable(regions).list) {
+    const base = regionColour(r, day);
+    let last = 1;
+    for (let t = 0; t <= 1; t += 0.1) {
+      const c = map.oklch(base, t, true);
+      expect(c[0]).toBeLessThan(last);
+      last = c[0];
+      expect(c[1]).toBeLessThanOrEqual(day.maxChroma);
+      expect(oklabDistance(oklchToOklab(c), paper)).toBeGreaterThan(0.15);
+    }
+  }
+  expect(themeFor(theme, "night")).toBe(theme);
 });
 
 describe("cable shape", () => {

@@ -1,6 +1,6 @@
 /** Textures and uniforms every layer reads. One window of time is on the GPU at once. */
 import type { WindowData } from "@lifeweave/data";
-import { oklchToLinear, yScale, type GeometryConfig, type ThemeConfig, type ViewState } from "@lifeweave/domain";
+import { oklchToLinear, themeFor, yScale, type GeometryConfig, type ThemeConfig, type ViewState } from "@lifeweave/domain";
 import * as THREE from "three/webgpu";
 import { T, type N } from "./tsl.ts";
 
@@ -46,6 +46,10 @@ export class GpuState {
   readonly fibreCount: N = T.uniform(1);
   readonly dimTo: N;
   readonly you: N;
+  /** 0 = night, 1 = day. Night adds light to darkness; day lays ink on paper. */
+  readonly day: N = T.uniform(0);
+  /** What strands fade towards by day. */
+  readonly paper: N = T.uniform(new THREE.Color(1, 1, 1));
 
   constructor(near: number, wide: number, readonly regionCount: number, ropeCount: number, readonly slots: number, readonly geometry: GeometryConfig, readonly theme: ThemeConfig) {
     const width = Math.max(near, wide);
@@ -57,7 +61,18 @@ export class GpuState {
     this.twist = T.uniform(new THREE.Vector3(t.cable, t.rope, t.bundle));
     this.strandTwist = T.uniform(t.strand);
     this.dimTo = T.uniform(theme.dim);
-    this.you = T.uniform(new THREE.Color().setRGB(...oklchToLinear(theme.you)));
+    this.you = T.uniform(new THREE.Color());
+    this.paper.value.setRGB(...oklchToLinear(themeFor(theme, "day").background.top));
+    this.setDay(0);
+  }
+
+  /** Moves between night (0) and day (1). */
+  setDay(k: number): void {
+    const [a, b] = [themeFor(this.theme, "night"), themeFor(this.theme, "day")];
+    const colour = (t: ThemeConfig) => new THREE.Color().setRGB(...oklchToLinear(t.you));
+    this.day.value = k;
+    this.dimTo.value = a.dim + (b.dim - a.dim) * k;
+    this.you.value.copy(colour(a)).lerp(colour(b), k);
   }
 
   private put(t: THREE.DataTexture, data: Float32Array, w: WindowData): void {

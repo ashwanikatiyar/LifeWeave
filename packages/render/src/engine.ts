@@ -3,7 +3,7 @@
  * the engine draws them and reports taps. It knows nothing about features or the interface.
  */
 import type { DataSource, Opened, WindowData } from "@lifeweave/data";
-import { keyAt, lerpKeys, radialScale, RegionTable, type AppConfig, type QualityTier, type SceneSpec, type ViewState, type Year } from "@lifeweave/domain";
+import { keyAt, lerpKeys, radialScale, RegionTable, themeFor, type AppConfig, type Mode, type QualityTier, type SceneSpec, type ViewState, type Year } from "@lifeweave/domain";
 import * as THREE from "three/webgpu";
 import { bloom } from "three/addons/tsl/display/BloomNode.js";
 import { ViewController, type FlyTarget } from "./controller.ts";
@@ -43,6 +43,7 @@ export interface EngineOptions {
   opened: Opened;
   view: ViewState;
   metric: string;
+  mode?: Mode;
   onFrame?: (f: FrameInfo) => void;
   onPick?: (h: Hit | null) => void;
   onBead?: (id: string) => void;
@@ -75,7 +76,7 @@ export class CableEngine {
   private readonly highlights: TubeLayer;
   private readonly regionFibres: FibreLayer;
   private readonly strandFibres: FibreLayer;
-  private readonly beads = new BeadLayer();
+  private readonly beads: BeadLayer;
   private readonly paths = new Map<string, PathRibbon>();
   private readonly governor: Governor;
   private readonly aspect: N = T.uniform(1);
@@ -85,10 +86,12 @@ export class CableEngine {
   private readonly pipeline: THREE.RenderPipeline;
   private readonly bloomPass: N;
   private readonly plainPass: N;
+  private readonly glow: N;
   private readonly resize: ResizeObserver;
   private sceneSpec: SceneSpec = { highlights: [], regions: [], paths: [], beads: [] };
   private metric: string;
-  private wanted: { level: number; start: number; samples: number; metric: string; cohorts: boolean } | null = null;
+  private mode: Mode;
+  private wanted: { level: number; start: number; samples: number; metric: string; mode: Mode; cohorts: boolean } | null = null;
   private plannedDetail = -1;
   private width = 1;
   private height = 1;
@@ -110,11 +113,11 @@ export class CableEngine {
     const { config, opened } = o;
     this.table = new RegionTable(opened.manifest.regions);
     this.metric = o.metric;
+    this.mode = o.mode ?? "night";
     this.lod = new ScreenErrorLod(config, opened.manifest.maxLevel);
     this.locator = new Locator(this.table, config);
     this.renderer = new THREE.WebGPURenderer({ canvas: o.canvas, antialias: false, forceWebGL: o.forceWebGL, powerPreference: "high-performance" });
     this.renderer.toneMapping = THREE.NeutralToneMapping;
-    this.renderer.toneMappingExposure = 1.2;
     this.gpu = new GpuState(config.lod.windowSamples, config.lod.wideSamples, this.table.size, this.table.ropes.length, config.span.cohortSlots, config.geometry, config.theme);
 
     const most = config.budgets.tiers.reduce((a, t) => ({ f: Math.max(a.f, t.fibres), s: Math.max(a.s, t.strands) }), { f: 0, s: 0 });
@@ -124,8 +127,9 @@ export class CableEngine {
     this.highlights = new TubeLayer("highlight", this.gpu, 32, 160, 14);
     this.regionFibres = new FibreLayer(false, this.gpu, most.f + this.table.size, lod.fibreSegments);
     this.strandFibres = new FibreLayer(true, this.gpu, most.f + 4000, Math.round(lod.fibreSegments * 0.55));
+    this.beads = new BeadLayer(this.gpu.day);
     this.scene.add(this.bundles.mesh, this.strands.mesh, this.highlights.mesh, this.regionFibres.mesh, this.strandFibres.mesh, this.beads.mesh);
-    this.scene.backgroundNode = backdrop(config.theme, this.aspect, this.tile) as never;
+    this.scene.backgroundNode = backdrop(config.theme, this.aspect, this.tile, this.gpu.day) as never;
 
     const phone = matchMedia("(pointer: coarse)").matches && Math.min(screen.width, screen.height) < 820;
     this.governor = new Governor(config.budgets, o.tier ?? config.budgets.startTier[phone ? "phone" : "desktop"], (t) => this.applyTier(t));
@@ -135,8 +139,11 @@ export class CableEngine {
     const colour = pass.getTextureNode("output").clamp(0, 1.5);
     const b = config.theme.bloom;
     this.plainPass = colour;
-    this.bloomPass = colour.add(bloom(colour as never, b.strength, b.radius, b.threshold) as N);
+    this.glow = bloom(colour as never, b.strength, b.radius, b.threshold) as N;
+    this.bloomPass = colour.add(this.glow);
     this.pipeline = new THREE.RenderPipeline(this.renderer, this.bloomPass as never);
+
+    this.light(this.mode === "day" ? 1 : 0);
 
     this.controller = new ViewController(o.canvas, o.view, config);
     this.controller.onTap = (x, y) => this.tap(x, y);
@@ -188,6 +195,20 @@ export class CableEngine {
     if (id === this.metric) return;
     this.metric = id;
     this.wake();
+  }
+
+  setMode(mode: Mode) {
+    if (mode === this.mode) return;
+    this.mode = mode;
+    this.wake();
+  }
+
+  /** How far into day the picture is: exposure and bloom follow it, since a glow would wash out white. */
+  private light(k: number) {
+    const [a, b] = [themeFor(this.o.config.theme, "night"), themeFor(this.o.config.theme, "day")];
+    this.gpu.setDay(k);
+    this.renderer.toneMappingExposure = a.exposure + (b.exposure - a.exposure) * k;
+    this.glow.strength.value = this.o.config.theme.bloom.strength * (1 - k);
   }
 
   setScene(s: SceneSpec) {
@@ -245,6 +266,12 @@ export class CableEngine {
       this.gpu.dimming.value += g * (1 - Math.exp(-dt / 180));
       moved = true;
     } else this.gpu.dimming.value = this.dimGoal;
+    const dawn = (this.mode === "day" ? 1 : 0) - this.gpu.day.value;
+    if (dawn !== 0) {
+      const k = this.controller.reducedMotion || Math.abs(dawn) < 0.01 ? 1 : 1 - Math.exp(-dt / 220);
+      this.light(this.gpu.day.value + dawn * k);
+      moved = true;
+    }
     const [sx, sy] = [this.shiftGoal.x - this.shift.x, this.shiftGoal.y - this.shift.y];
     if (Math.hypot(sx, sy) > 0.4) {
       const k = this.controller.reducedMotion ? 1 : 1 - Math.exp(-dt / 210);
@@ -273,21 +300,21 @@ export class CableEngine {
   private request() {
     const v = this.controller.view;
     const have = this.gpu.window ? { ...this.gpu.window } : null;
-    const basis = this.wanted && !(have && have.level === this.wanted.level && have.start === this.wanted.start && have.samples === this.wanted.samples && have.metric === this.wanted.metric)
-      ? { level: this.wanted.level, start: this.wanted.start, metric: this.wanted.metric, cohorts: this.wanted.cohorts, samples: this.wanted.samples, step: this.o.config.span.rootSpanYears / 2 ** this.wanted.level / this.o.config.span.samplesPerTile }
+    const basis = this.wanted && !(have && have.level === this.wanted.level && have.start === this.wanted.start && have.samples === this.wanted.samples && have.metric === this.wanted.metric && have.mode === this.wanted.mode)
+      ? { level: this.wanted.level, start: this.wanted.start, metric: this.wanted.metric, mode: this.wanted.mode, cohorts: this.wanted.cohorts, samples: this.wanted.samples, step: this.o.config.span.rootSpanYears / 2 ** this.wanted.level / this.o.config.span.samplesPerTile }
       : have;
-    const plan = planWindow(v, this.metric, basis, this.lod, this.o.config);
+    const plan = planWindow(v, { metric: this.metric, mode: this.mode }, basis, this.lod, this.o.config);
     if (!plan) return;
-    // Keep the same years when only the measurement changed, so colours can blend in place.
-    if (have && have.metric !== this.metric && have.level === plan.level && have.samples === plan.samples) plan.start = have.start;
-    this.wanted = { level: plan.level, start: plan.start, samples: plan.samples, metric: this.metric, cohorts: plan.cohorts };
-    this.o.data.window({ ...plan, metric: this.metric }, (w) => this.receive(w));
+    // Keep the same years when only the colours changed, so colours can blend in place.
+    if (have && (have.metric !== this.metric || have.mode !== this.mode) && have.level === plan.level && have.samples === plan.samples) plan.start = have.start;
+    this.wanted = { level: plan.level, start: plan.start, samples: plan.samples, metric: this.metric, mode: this.mode, cohorts: plan.cohorts };
+    this.o.data.window({ ...plan, metric: this.metric, mode: this.mode }, (w) => this.receive(w));
   }
 
   private receive(w: WindowData) {
     if (this.disposed) return;
     const old = this.gpu.window;
-    const recolourOnly = old && old.start === w.start && old.level === w.level && old.samples === w.samples && old.metric !== w.metric;
+    const recolourOnly = old && old.start === w.start && old.level === w.level && old.samples === w.samples && (old.metric !== w.metric || old.mode !== w.mode);
     const from = recolourOnly ? (this.blend ? this.blend.to : old.colours) : null;
     this.gpu.upload(w);
     this.locator.use(w);
@@ -391,7 +418,7 @@ export class CableEngine {
     for (const p of paths) {
       let ribbon = this.paths.get(p.id);
       if (!ribbon) {
-        ribbon = new PathRibbon();
+        ribbon = new PathRibbon(this.gpu.day);
         this.paths.set(p.id, ribbon);
         this.scene.add(ribbon.mesh);
       }
@@ -512,13 +539,14 @@ export class CableEngine {
   async settled(timeoutMs = 8000): Promise<void> {
     this.request();
     const w = this.gpu.window;
-    const got = w && this.wanted && w.complete && w.level === this.wanted.level && w.start === this.wanted.start && w.samples === this.wanted.samples && w.metric === this.wanted.metric;
+    const got = w && this.wanted && w.complete && w.level === this.wanted.level && w.start === this.wanted.start && w.samples === this.wanted.samples && w.metric === this.wanted.metric && w.mode === this.wanted.mode;
     if (!got) await Promise.race([new Promise<void>((ok) => this.arrivals.push(ok)), new Promise<void>((ok) => setTimeout(ok, timeoutMs))]);
     if (this.blend) {
       this.gpu.recolour(this.blend.to);
       this.blend = null;
     }
     this.gpu.dimming.value = this.dimGoal;
+    this.light(this.mode === "day" ? 1 : 0);
     this.draw();
   }
 

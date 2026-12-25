@@ -1,7 +1,7 @@
 /** Turns tiles into the arrays the GPU draws from: positions, radii and colours for a window of time. */
 import {
-  computeLayout, keyAt, lerpKeys, normalise, oklabToLinear, oklchToOklab, PlaceAndMeasure, Quality, radiusFor, regionColour, RegionTable, strandInBundle,
-  type AppConfig, type Layout, type MetricDescriptor, type Vec3,
+  computeLayout, keyAt, lerpKeys, normalise, oklabToLinear, oklchToOklab, PlaceAndMeasure, Quality, radiusFor, regionColour, RegionTable, strandInBundle, themeFor,
+  type AppConfig, type Layout, type MetricDescriptor, type Mode, type Vec3,
 } from "@lifeweave/domain";
 import { read, readCode, type Source, type TileStore } from "./store.ts";
 
@@ -11,6 +11,8 @@ export interface WindowRequest {
   start: number;
   samples: number;
   metric: string;
+  /** Which palette to colour with. */
+  mode: Mode;
   cohorts: boolean;
 }
 
@@ -36,14 +38,14 @@ export class Assembler {
   readonly table: RegionTable;
   readonly layout: Layout;
   private readonly base: Vec3[];
-  private readonly mapping: PlaceAndMeasure;
+  private readonly mapping: Record<Mode, PlaceAndMeasure>;
   private readonly metrics: Map<string, MetricDescriptor>;
 
   constructor(private readonly store: TileStore, private readonly config: AppConfig) {
     this.table = new RegionTable(store.manifest.regions);
     this.layout = computeLayout(this.table, store.overview.header.years!, store.overview.column("population")!, config.geometry);
     this.base = this.table.list.map((r) => regionColour(r, config.theme));
-    this.mapping = new PlaceAndMeasure(config.theme);
+    this.mapping = { night: new PlaceAndMeasure(config.theme), day: new PlaceAndMeasure(themeFor(config.theme, "day")) };
     this.metrics = new Map(config.metrics.map((m) => [m.id, m]));
   }
 
@@ -56,6 +58,7 @@ export class Assembler {
     const step = store.stepAt(req.level);
     const end = req.start + step * (S - 1);
     const metric = this.metrics.get(req.metric)!;
+    const mapping = this.mapping[req.mode];
 
     const src: Source[] = [];
     const keys: [number, number][] = [];
@@ -107,7 +110,7 @@ export class Assembler {
         const v = read(value(src[j]), r, src[j]);
         const known = v > 0 || (v === 0 && req.metric !== "population");
         certain[j] = readCode(quality(src[j]), r, src[j]) === Quality.Measured ? 1 : 0;
-        lab.set(oklchToOklab(this.mapping.oklch(this.base[r], known ? normalise(metric, v) : NaN, certain[j] === 1)), j * 3);
+        lab.set(oklchToOklab(mapping.oklch(this.base[r], known ? normalise(metric, v) : NaN, certain[j] === 1)), j * 3);
         if (!hasCohorts) continue;
         for (let s = 0; s < slots; s++) {
           const q = ((r * slots + s) * S + j) * 4;

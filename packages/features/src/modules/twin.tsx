@@ -1,5 +1,5 @@
 /** Time twin: a generation elsewhere, usually long before, that lived like the visitor's. */
-import { oklchToLinear } from "@lifeweave/domain";
+import { oklchToLinear, themeFor } from "@lifeweave/domain";
 import { Button } from "@lifeweave/ui";
 import { useEffect } from "react";
 import { defineFeature } from "../contract.ts";
@@ -25,7 +25,7 @@ export const twin = defineFeature<TwinState>({
     const them = { region: own.twin.region, window: personWindow(own.twin.year, ctx), year: own.twin.year };
     return {
       highlights: [{ region: them.region, window: them.window }],
-      paths: [{ id: "twin", kind: "arc", stops: [them, me].sort((a, b) => a.year - b.year), colour: oklchToLinear(ctx.config.theme.arc), width: 2.2 }],
+      paths: [{ id: "twin", kind: "arc", stops: [them, me].sort((a, b) => a.year - b.year), colour: oklchToLinear(themeFor(ctx.config.theme, app.mode).arc), width: 2.2 }],
       beads: [{ id: "twin", ...them, colour: [0.7, 0.95, 1], size: 8, label: `${ctx.regions.at(them.region).name}, ${them.year}`, rank: -1 }],
     };
   },

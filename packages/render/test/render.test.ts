@@ -52,11 +52,11 @@ describe("flights", () => {
 describe("choosing detail", () => {
   it("always loads a window that covers the screen", () => {
     for (let yps = 1; yps < 13700; yps *= 1.13) {
-      const p = planWindow(view({ focus: 1200, yearsPerScreen: yps }), "population", null, lod, defaultConfig)!;
+      const p = planWindow(view({ focus: 1200, yearsPerScreen: yps }), { metric: "population", mode: "night" }, null, lod, defaultConfig)!;
       const step = 16384 / 2 ** p.level / 128;
       expect(p.start).toBeLessThanOrEqual(1200 - yps * 0.62);
       expect(p.start + step * (p.samples - 1)).toBeGreaterThanOrEqual(Math.min(2023, 1200 + yps * 0.62));
-      expect(planWindow(view({ focus: 1200, yearsPerScreen: yps }), "population", { ...p, metric: "population", step }, lod, defaultConfig)).toBeNull();
+      expect(planWindow(view({ focus: 1200, yearsPerScreen: yps }), { metric: "population", mode: "night" }, { ...p, metric: "population", mode: "night", step }, lod, defaultConfig)).toBeNull();
     }
   });
   it("does not flip between levels when the zoom hovers on a boundary", () => {

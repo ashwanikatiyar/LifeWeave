@@ -1,5 +1,5 @@
 /** Family weave: relatives' strands light up, and a golden thread runs from the oldest to the visitor. */
-import { oklchToLinear, type PathStop } from "@lifeweave/domain";
+import { oklchToLinear, themeFor, type PathStop } from "@lifeweave/domain";
 import { Button, CountryPicker, Icon, yearProblem, YearField } from "@lifeweave/ui";
 import { useState } from "react";
 import { FindForm } from "../find-form.tsx";
@@ -54,7 +54,7 @@ export const family = defineFeature<{ relatives: Relative[] }>({
     if (stops.length < 2) return null;
     return {
       highlights: stops,
-      paths: [{ id: "family", kind: "thread", stops, colour: oklchToLinear(ctx.config.theme.thread), width: 3 }],
+      paths: [{ id: "family", kind: "thread", stops, colour: oklchToLinear(themeFor(ctx.config.theme, app.mode).thread), width: 3 }],
       beads: stops.filter((s) => !s.label.startsWith("You,")).map((s, i) => ({ id: `kin${i}`, ...s, colour: [1, 0.82, 0.42], size: 7, rank: 0 })),
     };
   },

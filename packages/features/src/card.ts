@@ -9,6 +9,12 @@ export interface CardSize {
   height: number;
 }
 
+/** Type colours for each mode: light on night, ink on paper. */
+const PALETTE = {
+  night: { ground: "7 11 22", ink: "#f6f1e4", figure: "#f4d47c", soft: "#c3ccd6", faint: "#93a0b0" },
+  day: { ground: "239 237 233", ink: "#1b2230", figure: "#7d5500", soft: "#475163", faint: "#626c7c" },
+} as const;
+
 /** The view that frames the visitor's strand, or the whole family weave, with room for words below. */
 async function framing(ctx: FeatureContext, app: AppState): Promise<ViewState> {
   const p = app.person!;
@@ -48,14 +54,15 @@ export async function drawCard(ctx: FeatureContext, features: readonly AnyFeatur
   const [canvas, facts] = await Promise.all([ctx.cable.capture(W, H, { view: await framing(ctx, app), progress: o.progress }), gatherFacts(ctx, features, app)]);
   const g = canvas.getContext("2d")!;
   const m = 72 * u;
+  const tone = PALETTE[app.mode];
   const shade = g.createLinearGradient(0, H - 620 * u, 0, H);
-  shade.addColorStop(0, "rgb(7 11 22 / 0)");
-  shade.addColorStop(0.42, "rgb(7 11 22 / .78)");
-  shade.addColorStop(1, "rgb(7 11 22 / .97)");
+  shade.addColorStop(0, `rgb(${tone.ground} / 0)`);
+  shade.addColorStop(0.42, `rgb(${tone.ground} / .8)`);
+  shade.addColorStop(1, `rgb(${tone.ground} / .97)`);
   g.fillStyle = shade;
   g.fillRect(0, H - 620 * u, W, 620 * u);
   g.textBaseline = "alphabetic";
-  g.fillStyle = "#f6f1e4";
+  g.fillStyle = tone.ink;
   g.font = `400 ${36 * u}px ${display}`;
   g.fillText("Lifeweave", m, m + 26 * u);
 
@@ -68,21 +75,21 @@ export async function drawCard(ctx: FeatureContext, features: readonly AnyFeatur
   shown.forEach((f, i) => {
     const x = m + i * (colW + 34 * u);
     let size = 45 * u;
-    g.fillStyle = "#f4d47c";
+    g.fillStyle = tone.figure;
     do g.font = `400 ${size}px ${display}`;
     while (g.measureText(f.value).width > colW && (size -= u) > 18 * u);
     g.fillText(f.value, x, factsTop);
-    g.fillStyle = "#c3ccd6";
+    g.fillStyle = tone.soft;
     g.font = `400 ${24 * u}px ${text}`;
     labels[i].forEach((line, k) => g.fillText(line, x, factsTop + 37 * u + k * 31 * u));
   });
-  g.fillStyle = "#f6f1e4";
+  g.fillStyle = tone.ink;
   const title = o.name?.trim() ? `${o.name.trim()}, ${p.year}` : `${ctx.regions.at(personRegion(p, ctx)).name}, ${p.year}`;
   let big = 96 * u;
   do g.font = `400 ${big}px ${display}`;
   while (g.measureText(title).width > W - 2 * m && (big -= 2 * u) > 30 * u);
   g.fillText(title, m, factsTop - 84 * u);
-  g.fillStyle = "#93a0b0";
+  g.fillStyle = tone.faint;
   g.font = `400 ${19 * u}px ${text}`;
   g.fillText("Every strand is a generation of people. Data: UN, HYDE, Gapminder, Our World in Data, PRB.", m, H - m + 24 * u);
   return canvas;

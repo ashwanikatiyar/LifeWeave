@@ -16,6 +16,7 @@ export const share = defineFeature({
   initial: {},
   Panel({ ctx }) {
     const person = useApp(ctx, (s) => s.person);
+    const mode = useApp(ctx, (s) => s.mode);
     const [pic, setPic] = useState<{ url: string; blob: Blob } | null>(null);
     const [error, setError] = useState(false);
     useEffect(() => {
@@ -38,7 +39,7 @@ export const share = defineFeature({
         clearTimeout(wait);
         if (url) URL.revokeObjectURL(url);
       };
-    }, [ctx, person]);
+    }, [ctx, person, mode]); // the card matches the mode it is made in
     if (!person)
       return (
         <section>

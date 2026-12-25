@@ -1,6 +1,6 @@
 /** Beads, threads and arcs. Few of them, so they are placed on the CPU from the same maths as picking. */
 import * as THREE from "three/webgpu";
-import { T, type N } from "../tsl.ts";
+import { glowOrInk, T, type N } from "../tsl.ts";
 
 export interface PlacedBead {
   x: number;
@@ -21,7 +21,7 @@ export class BeadLayer {
   private readonly right: N = T.uniform(new THREE.Vector3(1, 0, 0));
   private readonly up: N = T.uniform(new THREE.Vector3(0, 1, 0));
 
-  constructor(readonly capacity = 160) {
+  constructor(day: N, readonly capacity = 160) {
     const quad = new THREE.PlaneGeometry(2, 2);
     this.geometry.setAttribute("position", quad.getAttribute("position"));
     this.geometry.setIndex(quad.getIndex());
@@ -41,10 +41,15 @@ export class BeadLayer {
       const core = smoothstep(0.34, 0.2, d);
       const halo = exp(d.mul(d).mul(-7)).mul(0.5).mul(smoothstep(1, 0.6, d));
       const white = smoothstep(0.24, 0.05, d).mul(0.65);
-      return vec4(tint.rgb.mul(core.add(halo)).add(float(1).mul(white)).mul(tint.a), 1);
+      const night = vec4(tint.rgb.mul(core.add(halo)).add(float(1).mul(white)).mul(tint.a), 0);
+      // By day: a solid bead with a dark rim and a pale heart.
+      const body = smoothstep(0.4, 0.34, d);
+      const cover = body.add(halo.mul(0.5)).clamp(0, 1).mul(tint.a);
+      const rim = smoothstep(0.22, 0.34, d);
+      const ink = T.mix(tint.rgb.mul(0.78), tint.rgb.mul(0.2), rim).add(white.mul(0.75));
+      return T.mix(night, vec4(ink.mul(cover), cover), day);
     })();
-    m.transparent = true;
-    m.blending = THREE.AdditiveBlending;
+    glowOrInk(m);
     m.depthTest = m.depthWrite = false;
     this.mesh = new THREE.Mesh(this.geometry, m);
     this.mesh.frustumCulled = false;
@@ -80,7 +85,7 @@ export class PathRibbon {
   private readonly geometry = new THREE.BufferGeometry();
   private readonly tint: N = T.uniform(new THREE.Color(1, 1, 1));
 
-  constructor() {
+  constructor(day: N) {
     this.pos = new THREE.BufferAttribute(new Float32Array(POINTS * 6), 3);
     this.light = new THREE.BufferAttribute(new Float32Array(POINTS * 4), 2);
     this.pos.setUsage(THREE.DynamicDrawUsage);
@@ -97,10 +102,14 @@ export class PathRibbon {
       const d = l.x.mul(l.x);
       const core = exp(d.mul(-26));
       const glow = exp(d.mul(-4.5)).mul(0.3);
-      return vec4(this.tint.mul(core.add(glow)).add(vec3(1).mul(core.mul(0.35))).mul(l.y), 1);
+      const night = vec4(this.tint.mul(core.add(glow)).add(vec3(1).mul(core.mul(0.35))).mul(l.y), 0);
+      // By day: a solid thread on a pale edge, so it reads over strands of any colour.
+      const line = T.smoothstep(0.42, 0.3, T.abs(l.x));
+      const edge = T.smoothstep(0.72, 0.5, T.abs(l.x));
+      const cover = edge.mul(0.85).mul(l.y);
+      return T.mix(night, vec4(T.mix(vec3(1), this.tint, line).mul(cover), cover), day);
     })();
-    m.transparent = true;
-    m.blending = THREE.AdditiveBlending;
+    glowOrInk(m);
     m.depthTest = m.depthWrite = false;
     m.side = THREE.DoubleSide;
     this.mesh = new THREE.Mesh(this.geometry, m);

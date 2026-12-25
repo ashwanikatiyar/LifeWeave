@@ -1,0 +1,8 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "globalDependencies": ["config/**", "content/**"],
+  "tasks": {
+    "build": { "dependsOn": ["^build"], "outputs": [".next/**", "!.next/cache/**", "out/**", "dist/**"] },
+    "typecheck": { "dependsOn": ["^typecheck"] }
+  }
+}

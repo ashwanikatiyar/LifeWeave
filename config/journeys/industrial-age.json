@@ -1,0 +1,11 @@
+{
+  "id": "industrial-age", "order": 4, "title": "The industrial age", "span": "1750–1900", "metric": "gdpPerCapita",
+  "intro": "Coal, steam and a sudden widening.",
+  "steps": [
+    { "seconds": 11, "focus": 1760, "yearsPerScreen": 220, "turn": 0.3, "events": ["steam-engine", "cotton-mill"], "caption": "For thousands of years most people were about as well off as their grandparents. In Britain that starts to change." },
+    { "seconds": 11, "focus": 1810, "yearsPerScreen": 150, "turn": 0.8, "events": ["vaccine", "world-billion", "slave-trade"], "caption": "The world reaches one billion people. The cotton in the mills is picked by the enslaved." },
+    { "seconds": 11, "focus": 1845, "yearsPerScreen": 110, "turn": 1.3, "events": ["railway", "telegraph", "irish-famine", "opium-war"], "caption": "Railways and telegraphs shrink distance. Wealth and hunger grow side by side." },
+    { "seconds": 11, "focus": 1880, "yearsPerScreen": 110, "turn": 1.8, "events": ["telephone", "light-bulb", "late-victorian-famine", "motor-car"], "caption": "Brighter strands are richer countries. The gap between the ropes has never been so wide." },
+    { "seconds": 11, "focus": 1880, "yearsPerScreen": 420, "turn": 2.3, "caption": "Look at the whole cable now. In a century and a half it has more than doubled." }
+  ]
+}

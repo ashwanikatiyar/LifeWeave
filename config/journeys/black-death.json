@@ -1,0 +1,10 @@
+{
+  "id": "black-death", "order": 3, "title": "The Black Death", "span": "1300–1450", "metric": "population",
+  "intro": "The generation that thinned.",
+  "steps": [
+    { "seconds": 11, "focus": 1310, "yearsPerScreen": 240, "turn": 0.4, "events": ["great-famine", "mansa-musa"], "caption": "In 1300 Europe is full. Years of rain have already ruined harvests." },
+    { "seconds": 11, "focus": 1348, "yearsPerScreen": 80, "turn": 0.8, "events": ["black-death"], "regions": ["ITA", "FRA", "GBR", "ESP", "DEU"], "caption": "In 1347 ships bring plague to Italy. Within six years a third to a half of Europe is dead." },
+    { "seconds": 12, "focus": 1375, "yearsPerScreen": 170, "turn": 1.2, "regions": ["ITA", "FRA", "GBR", "ESP", "DEU"], "caption": "Watch Italy, France and Britain narrow. The source gives one figure per century here, so the worst years are smoothed into a slope." },
+    { "seconds": 11, "focus": 1420, "yearsPerScreen": 420, "turn": 1.7, "events": ["printing-press", "constantinople"], "caption": "Those who survive find that their labour is worth more. The world they rebuild is a different one." }
+  ]
+}

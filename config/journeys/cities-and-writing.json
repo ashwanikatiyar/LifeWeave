@@ -1,0 +1,11 @@
+{
+  "id": "cities-and-writing", "order": 2, "title": "Cities and writing", "span": "4000–1000 BCE", "metric": "population",
+  "intro": "The first crowds, and the first records of them.",
+  "steps": [
+    { "seconds": 11, "focus": -3600, "yearsPerScreen": 1200, "turn": 0.4, "events": ["uruk", "wheel"], "caption": "On the plains of Mesopotamia, Uruk becomes a place where most people you pass are strangers." },
+    { "seconds": 11, "focus": -3250, "yearsPerScreen": 640, "turn": 0.9, "events": ["writing", "egypt-unified"], "caption": "Someone has to keep track of the grain. Writing begins as bookkeeping." },
+    { "seconds": 11, "focus": -2500, "yearsPerScreen": 800, "turn": 1.5, "events": ["great-pyramid", "indus-cities", "caral"], "caption": "Within a few centuries there are pyramids in Egypt and Peru, and cities with drains along the Indus." },
+    { "seconds": 11, "focus": -1700, "yearsPerScreen": 900, "turn": 2, "events": ["alphabet", "gilgamesh", "vedas"], "caption": "Marks for sounds replace marks for things. Stories outlive the people who tell them." },
+    { "seconds": 11, "focus": -1180, "yearsPerScreen": 500, "turn": 2.5, "events": ["bronze-collapse", "iron"], "caption": "Then palaces burn around the eastern Mediterranean, and in some places writing itself is forgotten." }
+  ]
+}

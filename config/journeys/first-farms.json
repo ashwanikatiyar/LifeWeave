@@ -1,0 +1,11 @@
+{
+  "id": "first-farms", "order": 1, "title": "First farms", "span": "10,000–5000 BCE", "metric": "population",
+  "intro": "How a few million foragers began to settle.",
+  "steps": [
+    { "seconds": 11, "focus": -8800, "yearsPerScreen": 2600, "turn": 0.3, "caption": "Twelve thousand years ago, about four million people lived on the whole Earth. That is fewer than live in one large city today." },
+    { "seconds": 11, "focus": -8900, "yearsPerScreen": 1500, "turn": 0.9, "events": ["gobekli-tepe", "first-farming", "jericho"], "caption": "Around the Fertile Crescent, people start planting the wheat and barley they used to gather." },
+    { "seconds": 11, "focus": -7000, "yearsPerScreen": 1700, "turn": 1.5, "events": ["rice-farming", "maize", "new-guinea-farming", "mehrgarh"], "caption": "Farming is invented again and again: rice in China, maize in Mexico, taro in New Guinea. None of them knew about the others." },
+    { "seconds": 11, "focus": -6000, "yearsPerScreen": 3600, "turn": 2.1, "events": ["catalhoyuk"], "caption": "Fields can feed more people than forests. The cable slowly begins to thicken." },
+    { "seconds": 12, "focus": -5400, "yearsPerScreen": 8500, "turn": 2.6, "caption": "By 5000 BCE there may be four times as many people as when it started. Almost everything about these numbers is an estimate." }
+  ]
+}

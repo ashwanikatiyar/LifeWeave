@@ -1,0 +1,12 @@
+{
+  "id": "long-life", "order": 5, "title": "The long-life century", "span": "1900–today", "metric": "lifeExpectancy",
+  "intro": "How a newborn's future more than doubled.",
+  "steps": [
+    { "seconds": 11, "focus": 1908, "yearsPerScreen": 60, "turn": 0.3, "events": ["haber", "relativity"], "caption": "In 1900 a newborn, averaged over the world, could expect to live to about 32." },
+    { "seconds": 11, "focus": 1918, "yearsPerScreen": 34, "turn": 0.7, "events": ["ww1", "spanish-flu"], "caption": "War and influenza cut a notch you can see in strand after strand. In Italy, life expectancy in 1918 falls to 26." },
+    { "seconds": 11, "focus": 1950, "yearsPerScreen": 70, "turn": 1.2, "events": ["penicillin", "ww2", "polio-vaccine"], "caption": "Then come antibiotics, vaccines and clean water, and the strands begin to brighten." },
+    { "seconds": 11, "focus": 1978, "yearsPerScreen": 60, "turn": 1.7, "events": ["smallpox-gone", "ort", "green-revolution"], "caption": "Smallpox is gone by 1980. A packet of salt and sugar saves millions of children." },
+    { "seconds": 11, "focus": 2000, "yearsPerScreen": 50, "turn": 2.2, "events": ["aids-peak", "human-genome"], "caption": "It is not a straight line. In southern Africa, AIDS takes back more than ten years of life before treatment arrives." },
+    { "seconds": 11, "focus": 1975, "yearsPerScreen": 170, "turn": 2.8, "events": ["eight-billion"], "caption": "Today the world average is about 73. The end of the cable is left open, because nobody knows what comes next." }
+  ]
+}

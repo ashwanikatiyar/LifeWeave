@@ -1,5 +1,6 @@
 export * from "./contract.ts";
 export { FindForm } from "./find-form.tsx";
+export { findTwin } from "./twin-search.ts";
 export { everBorn } from "./modules/count.tsx";
 export { openEvent, categoryColour } from "./modules/event.tsx";
 export { lifetimeEvents, showPerson, worldPopulation, personRegion, personWindow } from "./person.ts";

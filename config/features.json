@@ -4,6 +4,7 @@
     "generation": { "enabled": true },
     "count": { "enabled": true },
     "lifetime": { "enabled": true },
+    "twin": { "enabled": true },
     "gallery": { "enabled": false }
   }
 }

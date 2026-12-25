@@ -1,0 +1,29 @@
+{
+  "name": "@lifeweave/standalone",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "packs": "node ../../tools/copy-packs.mjs public",
+    "dev": "pnpm packs && vite",
+    "build": "pnpm packs && vite build",
+    "preview": "vite preview --port 4173 --strictPort",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@lifeweave/app": "workspace:*",
+    "@lifeweave/data": "workspace:*",
+    "@lifeweave/domain": "workspace:*",
+    "@lifeweave/render": "workspace:*",
+    "@types/react": "^19.2.0", "@types/react-dom": "^19.2.0",
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0",
+    "@fontsource-variable/commissioner": "^5.3.0",
+    "@fontsource/marcellus": "^5.3.0",
+    "@lifeweave/ui": "workspace:*"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^6.0.0",
+    "vite": "^8.4.0"
+  }
+}

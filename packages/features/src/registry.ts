@@ -6,9 +6,10 @@ import { count } from "./modules/count.tsx";
 import { event } from "./modules/event.tsx";
 import { generation } from "./modules/generation.tsx";
 import { inspector } from "./modules/inspector.tsx";
+import { lifetime } from "./modules/lifetime.tsx";
 import { list } from "./modules/list.tsx";
 
-const OPTIONAL: AnyFeature[] = [generation, count];
+const OPTIONAL: AnyFeature[] = [generation, count, lifetime];
 /** The parts of the app itself: always on, built to the same contract. */
 const CORE: AnyFeature[] = [inspector, event, list, about];
 

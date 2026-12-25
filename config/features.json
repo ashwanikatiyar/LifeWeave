@@ -3,6 +3,7 @@
   "features": {
     "generation": { "enabled": true },
     "count": { "enabled": true },
+    "lifetime": { "enabled": true },
     "gallery": { "enabled": false }
   }
 }

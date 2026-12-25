@@ -3,10 +3,11 @@ import type { AppConfig } from "@lifeweave/domain";
 import type { AnyFeature } from "./contract.ts";
 import { about } from "./modules/about.tsx";
 import { event } from "./modules/event.tsx";
+import { generation } from "./modules/generation.tsx";
 import { inspector } from "./modules/inspector.tsx";
 import { list } from "./modules/list.tsx";
 
-const OPTIONAL: AnyFeature[] = [];
+const OPTIONAL: AnyFeature[] = [generation];
 /** The parts of the app itself: always on, built to the same contract. */
 const CORE: AnyFeature[] = [inspector, event, list, about];
 

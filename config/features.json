@@ -6,6 +6,7 @@
     "lifetime": { "enabled": true },
     "twin": { "enabled": true },
     "sound": { "enabled": true },
+    "family": { "enabled": true, "maxRelatives": 8 },
     "gallery": { "enabled": false }
   }
 }
